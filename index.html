@@ -1171,7 +1171,7 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">Большие цели и горизонты</h2>
-          <p class="section-sub">Крупные вехи связаны с прозрачными звёздами в Атласе</p>
+          <p class="section-sub">Крупные вехи связаны с прозрачными нейронами в Атласе</p>
         </div>
         <button id="openAddGoalBtn" class="btn-secondary">+ Новая цель</button>
       </div>
@@ -1213,9 +1213,9 @@
     <div class="glass-panel atlas-hint-bar">
       <span>DRAG — вращать</span>
       <span>•</span>
-      <span>SCROLL — зум</span>
+      <span>SCROLL — глубже в мозг</span>
       <span>•</span>
-      <span>Клик по звезде — подзвёзды и заметки</span>
+      <span>Клик по нейрону — связи и заметки</span>
     </div>
 
     <!-- Right / Bottom-Sheet Inspector -->
@@ -1226,7 +1226,7 @@
             <span id="inspSphereDot" class="sphere-dot" style="width:9px; height:9px;"></span>
             <span id="inspSphereName" class="mono" style="font-size:10px; text-transform:uppercase; color:var(--muted);">Сфера</span>
           </div>
-          <h3 id="inspNodeTitle" style="font-size:16px; font-weight:700; margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Звезда</h3>
+          <h3 id="inspNodeTitle" style="font-size:16px; font-weight:700; margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Нейрон</h3>
         </div>
         <button id="closeInspectorBtn" class="btn-secondary" style="width:30px; height:30px; padding:0; border-radius:50%;">✕</button>
       </div>
@@ -1309,7 +1309,7 @@
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button data-prompt="Проведи разбор моего баланса 3 главных сфер" class="quick-prompt-btn btn-secondary">📊 Разбор баланса</button>
         <button data-prompt="Какие шаги лучше закрыть сегодня в первую очередь?" class="quick-prompt-btn btn-secondary">🎯 Фокус на сегодня</button>
-        <button data-prompt="Какие прозрачные звёзды есть в моём Атласе и с чего начать?" class="quick-prompt-btn btn-secondary">✦ Планы в Атласе</button>
+        <button data-prompt="Какие прозрачные нейроны есть в моём Атласе и с чего начать?" class="quick-prompt-btn btn-secondary">✦ Планы в Атласе</button>
       </div>
 
       <div id="advisorMessagesBox" class="card-scroll chat-box"></div>
@@ -1415,7 +1415,7 @@
           </div>
         </div>
       </div>
-      <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Создать цель и звезду в Атласе</button>
+      <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Создать цель и нейрон в Атласе</button>
     </form>
   </div>
 
@@ -1423,7 +1423,7 @@
   <div id="addAtlasNodeModal" class="modal-backdrop hidden">
     <form id="addAtlasNodeForm" class="surface-card modal-box">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 style="margin:0; font-size:17px; font-weight:700;">Новая нить в Атласе</h3>
+        <h3 style="margin:0; font-size:17px; font-weight:700;">Новая нейронная связь (нить)</h3>
         <button type="button" data-close-modal="addAtlasNodeModal" class="btn-secondary" style="width:30px; height:30px; padding:0; border-radius:50%;">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1432,7 +1432,7 @@
           <input id="newAtlasNodeTitle" type="text" required class="field-input" placeholder="Например: Прочитать «Капитанскую дочку»" />
         </div>
         <div>
-          <label style="display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px;">Главная звезда (сфера)</label>
+          <label style="display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px;">Главный нейрон (сфера)</label>
           <select id="newAtlasNodeSphere" class="field-input"></select>
         </div>
         <div>
@@ -1441,7 +1441,7 @@
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:500; cursor:pointer;">
           <input id="newAtlasNodeMastered" type="checkbox" />
-          <span>Уже освоено (зажечь звезду сразу)</span>
+          <span>Уже освоено (активировать нейрон сразу)</span>
         </label>
       </div>
       <button type="submit" class="btn-primary" style="width:100%; padding:11px; background:#007AFF; color:#FFFFFF;">Вытянуть нить</button>
@@ -1478,7 +1478,7 @@
           <textarea id="mmCardBody" rows="3" class="field-input" placeholder="Пункты, мысли, шаги..."></textarea>
         </div>
       </div>
-      <p style="margin:0; font-size:11px; color:var(--muted);">Карточка встанет рядом без наложения и автоматически создаст нить в Атласе.</p>
+      <p style="margin:0; font-size:11px; color:var(--muted);">Карточка встанет рядом без наложения и автоматически создаст нейронную связь (нить) в Атласе.</p>
       <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Создать карточку</button>
     </form>
   </div>
@@ -1496,7 +1496,7 @@
           <input id="noteTitleInput" type="text" required class="field-input" placeholder="О чём эта запись?" />
         </div>
         <div>
-          <label style="display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px;">Главная звезда (сфера)</label>
+          <label style="display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px;">Главный нейрон (сфера)</label>
           <select id="noteSphereSelect" class="field-input"></select>
         </div>
         <div>
@@ -1505,7 +1505,7 @@
         </div>
         <label class="surface-elevated" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; font-size:12px; font-weight:600; cursor:pointer;">
           <input id="noteSyncAtlasCheck" type="checkbox" checked />
-          <span>Добавить ветку в Атлас и карточку на Майндмап</span>
+          <span>Добавить нейронную связь (нить) в Атлас и карточку на Майндмап</span>
         </label>
       </div>
       <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Сохранить заметку</button>
@@ -1520,7 +1520,7 @@
         <button type="button" data-close-modal="aiSettingsModal" class="btn-secondary" style="width:30px; height:30px; padding:0; border-radius:50%;">✕</button>
       </div>
       <p style="margin:0; font-size:12px; color:var(--muted); line-height:1.55;">
-        По умолчанию Советник работает <strong>бесплатно без ключей</strong> — он анализирует твои кольца дня, ритм недели и звёзды Атласа локально.<br /><br />
+        По умолчанию Советник работает <strong>бесплатно без ключей</strong> — он анализирует твои кольца дня, ритм недели и нейроны Атласа локально.<br /><br />
         При желании можешь вставить свой бесплатный ключ из <strong>aistudio.google.com</strong> — он сохранится только в твоём личном Telegram Cloud.
       </p>
       <div>
@@ -2050,6 +2050,8 @@
     let targetRotX = 0.24;
     let targetRotY = -0.36;
     let targetZoom = 1.0;
+    let camX = 0, camY = 0, camZ = 0;
+    let targetCamX = 0, targetCamY = 0, targetCamZ = 0;
     let focusedSphereId = null;
     let selectedAtlasNodeId = null;
     let expandedSubStarId = null;
@@ -2155,33 +2157,33 @@
         }, idx * 140);
       });
     }
+    function project3D(x, y, z, cx, cy, baseScale) {
+      const rx = x - camX;
+      const ry = y - camY;
+      const rz = z - camZ;
 
-    // Periodic ambient pulses
-    setInterval(() => {
-      if (activeTab !== 'atlas') return;
-      const children = state.atlasNodes.filter(n => !n.isHub && n.parentId);
-      if (!children.length) return;
-      const pick = children[Math.floor(Math.random() * children.length)];
-      const sp = getSphere(pick.sphereId);
-      spawnSynapticPulse(pick.parentId, pick.id, sp.color, 0.014);
-    }, 950);
-
-    function project3D(x, y, z, cx, cy, scale) {
       const cosY = Math.cos(camRotY);
       const sinY = Math.sin(camRotY);
-      const x1 = x * cosY - z * sinY;
-      const z1 = z * cosY + x * sinY;
+      const x1 = rx * cosY - rz * sinY;
+      const z1 = rz * cosY + rx * sinY;
 
       const cosX = Math.cos(camRotX);
       const sinX = Math.sin(camRotX);
-      const y2 = y * cosX - z1 * sinX;
-      const z2 = z1 * cosX + y * sinX;
+      const y2 = ry * cosX - z1 * sinX;
+      const z2 = z1 * cosX + ry * sinX;
 
       const fov = 560;
-      const persp = fov / (fov + z2 + 230);
+      // Camera physically glides deeper into the 3D brain as camZoom grows
+      const camDist = 240 - (camZoom - 1) * 78;
+      const depth = fov + z2 + camDist;
+      if (depth <= 42) {
+        return { sx: -9999, sy: -9999, z: z2, persp: -1 };
+      }
+      const persp = fov / depth;
+      const zoomScale = baseScale * (0.42 + camZoom * 0.58);
       return {
-        sx: cx + x1 * persp * scale,
-        sy: cy - y2 * persp * scale,
+        sx: cx + x1 * persp * zoomScale,
+        sy: cy - y2 * persp * zoomScale,
         z: z2,
         persp
       };
@@ -2222,9 +2224,12 @@
       focusedSphereId = sphereId;
       const hub = state.atlasNodes.find(n => n.isHub && n.sphereId === sphereId);
       if (hub) {
+        targetCamX = hub.x * 0.62;
+        targetCamY = hub.y * 0.62;
+        targetCamZ = hub.z * 0.62;
         targetRotY = -Math.atan2(hub.x, hub.z || 1) * 0.65;
         targetRotX = Math.max(-0.85, Math.min(0.85, (hub.y / 140) * 0.7));
-        targetZoom = 1.48;
+        targetZoom = 2.05;
         openAtlasInspector(hub.id);
       }
       renderAtlasLegend();
@@ -2233,6 +2238,9 @@
     function resetAtlasCamera() {
       focusedSphereId = null;
       selectedAtlasNodeId = null;
+      targetCamX = 0;
+      targetCamY = 0;
+      targetCamZ = 0;
       targetRotX = 0.24;
       targetRotY = -0.36;
       targetZoom = 1.0;
@@ -2294,12 +2302,14 @@
         camRotX += (targetRotX - camRotX) * 0.1;
         camRotY += (targetRotY - camRotY) * 0.1;
         camZoom += (targetZoom - camZoom) * 0.1;
+        camX += (targetCamX - camX) * 0.1;
+        camY += (targetCamY - camY) * 0.1;
+        camZ += (targetCamZ - camZ) * 0.1;
 
         const isDark = state.theme === 'dark';
         const cx = w * 0.5;
         const cy = h * 0.52;
         const baseScale = Math.min(w, h) / 360;
-        const scale = baseScale * camZoom;
 
         atlasCtx.save();
         atlasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2310,14 +2320,15 @@
         const dustProj = new Array(brainSilhouetteDots.length);
         for (let i = 0; i < brainSilhouetteDots.length; i++) {
           const d = brainSilhouetteDots[i];
-          const p = project3D(d.x, d.y, d.z, cx, cy, scale);
+          const p = project3D(d.x, d.y, d.z, cx, cy, baseScale);
           dustProj[i] = p;
           if (p.persp <= 0) continue;
+          const pClamp = Math.min(2.4, p.persp);
           atlasCtx.fillStyle = isDark
             ? `rgba(210, 220, 238, ${d.alpha})`
             : `rgba(15, 23, 42, ${Math.min(0.68, d.alpha * 1.95)})`;
           atlasCtx.beginPath();
-          atlasCtx.arc(p.sx, p.sy, d.size * (isDark ? 1 : 1.12) * p.persp, 0, Math.PI * 2);
+          atlasCtx.arc(p.sx, p.sy, d.size * (isDark ? 1 : 1.12) * pClamp, 0, Math.PI * 2);
           atlasCtx.fill();
         }
 
@@ -2381,17 +2392,18 @@
         // Project all atlas nodes
         const projMap = {};
         projectedNodesCache = state.atlasNodes.map(node => {
-          const p = project3D(node.x, node.y, node.z, cx, cy, scale);
+          const p = project3D(node.x, node.y, node.z, cx, cy, baseScale);
           const item = { node, ...p };
           projMap[node.id] = item;
           return item;
         });
 
-        // 2. Draw curved 3D filaments between hubs and sub-stars
+        // 2. Draw curved 3D filaments between hubs and connected neurons
         state.atlasNodes.forEach(node => {
           if (!node.parentId || !projMap[node.parentId] || !projMap[node.id]) return;
           const p1 = projMap[node.parentId];
           const p2 = projMap[node.id];
+          if (p1.persp <= 0 || p2.persp <= 0) return;
           const sp = getSphere(node.sphereId);
           const dimmed = focusedSphereId && focusedSphereId !== node.sphereId;
 
@@ -2420,7 +2432,7 @@
           }
           const p1 = projMap[pulse.fromId];
           const p2 = projMap[pulse.toId];
-          if (!p1 || !p2) continue;
+          if (!p1 || !p2 || p1.persp <= 0 || p2.persp <= 0) continue;
 
           const midX = (p1.sx + p2.sx) * 0.5 + (p2.sy - p1.sy) * 0.14;
           const midY = (p1.sy + p2.sy) * 0.5 - (p2.sx - p1.sx) * 0.14;
@@ -2436,16 +2448,18 @@
             atlasCtx.fillStyle = pulse.color;
             atlasCtx.globalAlpha = (1 - s / 5) * 0.82;
             atlasCtx.beginPath();
-            atlasCtx.arc(px, py, Math.max(0.55, (1.7 - s * 0.26) * Math.min(1.2, p1.persp)), 0, Math.PI * 2);
+            atlasCtx.arc(px, py, Math.max(0.55, (1.7 - s * 0.26) * Math.min(1.4, p1.persp)), 0, Math.PI * 2);
             atlasCtx.fill();
             atlasCtx.restore();
           }
         }
 
-        // 4. Sort nodes back-to-front and render glowing point stars (NO 3D balls)
+        // 4. Sort neurons back-to-front and render radiant Obsidian-style glowing nodes
         const sorted = [...projectedNodesCache].sort((a, b) => b.z - a.z);
         sorted.forEach(item => {
           const { node, sx, sy, persp } = item;
+          if (persp <= 0) return;
+          const pSize = Math.min(2.3, persp);
           const sp = getSphere(node.sphereId);
           const dimmed = focusedSphereId && focusedSphereId !== node.sphereId;
           const isSelected = selectedAtlasNodeId === node.id;
@@ -2454,27 +2468,30 @@
           atlasCtx.globalAlpha = dimmed ? 0.25 : 1;
 
           if (node.isHub) {
-            // Soft outer halo
-            const haloR = 22 * persp;
-            const grad = atlasCtx.createRadialGradient(sx, sy, 1, sx, sy, haloR);
-            grad.addColorStop(0, sp.color);
-            grad.addColorStop(1, 'rgba(0,0,0,0)');
-            atlasCtx.globalAlpha = dimmed ? 0.1 : (isDark ? 0.35 : 0.28);
-            atlasCtx.fillStyle = grad;
+            // Wide luminous bloom (bright Obsidian Brain Atlas glow, no black outline)
+            const outerR = (isSelected ? 36 : 30) * pSize;
+            const outerGrad = atlasCtx.createRadialGradient(sx, sy, 1, sx, sy, outerR);
+            outerGrad.addColorStop(0, sp.color);
+            outerGrad.addColorStop(0.32, sp.color + (isDark ? '66' : '50'));
+            outerGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            atlasCtx.globalAlpha = dimmed ? 0.12 : (isDark ? 0.78 : 0.62);
+            atlasCtx.fillStyle = outerGrad;
             atlasCtx.beginPath();
-            atlasCtx.arc(sx, sy, haloR, 0, Math.PI * 2);
+            atlasCtx.arc(sx, sy, outerR, 0, Math.PI * 2);
             atlasCtx.fill();
 
-            // Crosshair reticle ring + 4 ticks (Obsidian Lobe style)
-            atlasCtx.globalAlpha = dimmed ? 0.25 : 0.92;
-            const ringR = 11 * persp;
-            atlasCtx.strokeStyle = isDark ? sp.color : '#1E293B';
-            atlasCtx.lineWidth = isSelected ? 1.8 : 1.15;
+            // Delicate glowing concentric reticle ring in the neuron's own color
+            const ringR = 11.5 * pSize;
+            atlasCtx.globalAlpha = dimmed ? 0.22 : (isSelected ? 0.9 : 0.58);
+            atlasCtx.strokeStyle = sp.color;
+            atlasCtx.lineWidth = isSelected ? 1.5 : 1.05;
             atlasCtx.beginPath();
             atlasCtx.arc(sx, sy, ringR, 0, Math.PI * 2);
             atlasCtx.stroke();
 
-            const tick = 4 * persp;
+            // Subtle luminous crosshair ticks
+            const tick = 3.8 * pSize;
+            atlasCtx.globalAlpha = dimmed ? 0.14 : 0.42;
             atlasCtx.beginPath();
             atlasCtx.moveTo(sx - ringR - tick, sy); atlasCtx.lineTo(sx - ringR + 1, sy);
             atlasCtx.moveTo(sx + ringR - 1, sy); atlasCtx.lineTo(sx + ringR + tick, sy);
@@ -2482,48 +2499,53 @@
             atlasCtx.moveTo(sx, sy + ringR - 1); atlasCtx.lineTo(sx, sy + ringR + tick);
             atlasCtx.stroke();
 
-            // Bright star core
-            atlasCtx.fillStyle = isDark ? '#FFFFFF' : sp.color;
+            // Radiant inner plasma glow + pure white luminous nucleus
+            atlasCtx.globalAlpha = dimmed ? 0.3 : 1;
+            const coreR = (isSelected ? 9.5 : 8.2) * pSize;
+            const coreGrad = atlasCtx.createRadialGradient(sx, sy, 0.4, sx, sy, coreR);
+            coreGrad.addColorStop(0, '#FFFFFF');
+            coreGrad.addColorStop(0.38, isDark ? '#FFFFFF' : sp.color);
+            coreGrad.addColorStop(0.7, sp.color);
+            coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            atlasCtx.fillStyle = coreGrad;
             atlasCtx.beginPath();
-            atlasCtx.arc(sx, sy, 3.6 * persp, 0, Math.PI * 2);
+            atlasCtx.arc(sx, sy, coreR, 0, Math.PI * 2);
             atlasCtx.fill();
 
-            if (!isDark) {
-              atlasCtx.fillStyle = '#0F172A';
-              atlasCtx.beginPath();
-              atlasCtx.arc(sx, sy, 1.3 * persp, 0, Math.PI * 2);
-              atlasCtx.fill();
-            }
+            atlasCtx.fillStyle = '#FFFFFF';
+            atlasCtx.beginPath();
+            atlasCtx.arc(sx, sy, 2.4 * pSize, 0, Math.PI * 2);
+            atlasCtx.fill();
           } else if (node.mastered) {
-            // Mastered sub-star: luminous point + soft aura
-            const auraR = 12 * persp;
+            // Active mastered neuron: luminous point + soft aura + white spark center
+            const auraR = 13 * pSize;
             const grad = atlasCtx.createRadialGradient(sx, sy, 0.5, sx, sy, auraR);
             grad.addColorStop(0, sp.color);
             grad.addColorStop(1, 'rgba(0,0,0,0)');
-            atlasCtx.globalAlpha = dimmed ? 0.08 : 0.32;
+            atlasCtx.globalAlpha = dimmed ? 0.08 : (isDark ? 0.42 : 0.34);
             atlasCtx.fillStyle = grad;
             atlasCtx.beginPath();
             atlasCtx.arc(sx, sy, auraR, 0, Math.PI * 2);
             atlasCtx.fill();
 
-            atlasCtx.globalAlpha = dimmed ? 0.25 : 0.95;
+            atlasCtx.globalAlpha = dimmed ? 0.25 : 0.96;
             atlasCtx.fillStyle = sp.color;
             atlasCtx.beginPath();
-            atlasCtx.arc(sx, sy, (isSelected ? 4.2 : 3.0) * persp, 0, Math.PI * 2);
+            atlasCtx.arc(sx, sy, (isSelected ? 4.4 : 3.2) * pSize, 0, Math.PI * 2);
             atlasCtx.fill();
 
-            atlasCtx.fillStyle = isDark ? '#FFFFFF' : '#0F172A';
+            atlasCtx.fillStyle = '#FFFFFF';
             atlasCtx.beginPath();
-            atlasCtx.arc(sx, sy, 1.2 * persp, 0, Math.PI * 2);
+            atlasCtx.arc(sx, sy, 1.35 * pSize, 0, Math.PI * 2);
             atlasCtx.fill();
           } else {
-            // Transparent / unmastered planned star: dashed ring
-            atlasCtx.globalAlpha = dimmed ? 0.25 : 0.9;
-            atlasCtx.strokeStyle = isDark ? sp.color : '#1E293B';
-            atlasCtx.lineWidth = isDark ? 1.3 : 1.5;
+            // Transparent planned neuron: luminous colored dashed ring
+            atlasCtx.globalAlpha = dimmed ? 0.2 : 0.88;
+            atlasCtx.strokeStyle = sp.color;
+            atlasCtx.lineWidth = 1.35;
             atlasCtx.setLineDash([2.5, 2.5]);
             atlasCtx.beginPath();
-            atlasCtx.arc(sx, sy, (isSelected ? 4.8 : 3.8) * persp, 0, Math.PI * 2);
+            atlasCtx.arc(sx, sy, (isSelected ? 4.8 : 3.8) * pSize, 0, Math.PI * 2);
             atlasCtx.stroke();
           }
 
@@ -2534,12 +2556,14 @@
         if (atlasLabelMode !== 'none') {
           const placedBoxes = [];
           const labelCandidates = sorted.filter(item => {
+            if (item.persp <= 0) return false;
             if (atlasLabelMode === 'hubs') return item.node.isHub || item.node.id === selectedAtlasNodeId;
             return true;
           });
 
           labelCandidates.forEach(item => {
             const { node, sx, sy, persp } = item;
+            const pSize = Math.min(2.0, persp);
             const sp = getSphere(node.sphereId);
             const dimmed = focusedSphereId && focusedSphereId !== node.sphereId;
             if (dimmed && !node.isHub) return;
@@ -2549,8 +2573,8 @@
               ? '700 10px "JetBrains Mono", monospace'
               : '500 11px "Inter", sans-serif';
             const tw = atlasCtx.measureText(text).width;
-            const lx = sx + (node.isHub ? 16 * persp : 8 * persp);
-            const ly = sy - (node.isHub ? 10 * persp : 4 * persp);
+            const lx = sx + (node.isHub ? 16 * pSize : 8 * pSize);
+            const ly = sy - (node.isHub ? 10 * pSize : 4 * pSize);
             const box = { x: lx - 3, y: ly - 11, w: tw + 8, h: 15 };
 
             const overlaps = placedBoxes.some(b =>
@@ -2567,7 +2591,7 @@
               atlasCtx.strokeStyle = sp.color;
               atlasCtx.lineWidth = 1;
               atlasCtx.beginPath();
-              atlasCtx.moveTo(sx + 8 * persp, sy - 6 * persp);
+              atlasCtx.moveTo(sx + 8 * pSize, sy - 6 * pSize);
               atlasCtx.lineTo(lx - 2, ly - 3);
               atlasCtx.stroke();
 
@@ -2604,7 +2628,7 @@
       const body = document.getElementById('inspBody');
 
       if (node.isHub) {
-        // Main Hub Star: show list of sub-stars with mini progress rings and expandable hidden notes
+        // Main Hub Neuron: show list of connected neurons with mini progress rings and expandable hidden notes
         const subStars = state.atlasNodes.filter(n => !n.isHub && n.sphereId === node.sphereId);
         const masteredCount = subStars.filter(n => n.mastered).length;
         const pct = subStars.length ? Math.round((masteredCount / subStars.length) * 100) : 0;
@@ -2613,7 +2637,7 @@
           <div class="surface-elevated" style="border-radius:16px; padding:12px; display:flex; align-items:center; justify-content:space-between;">
             <div>
               <div style="font-size:12px; font-weight:700;">Освоение доли</div>
-              <div style="font-size:11px; color:var(--muted);">${masteredCount} из ${subStars.length} подзвёзд зажжено</div>
+              <div style="font-size:11px; color:var(--muted);">${masteredCount} из ${subStars.length} нейронов активно</div>
             </div>
             <span style="font-size:18px; font-weight:800; color:${sp.color};">${pct}%</span>
           </div>
@@ -2621,7 +2645,7 @@
           <div style="font-size:12px; color:var(--muted); line-height:1.45;">${escapeHtml(node.note || sp.sub)}</div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
-            <span class="mono" style="font-size:10px; font-weight:700; color:var(--muted);">ПОДЗВЁЗДЫ И НАВЫКИ</span>
+            <span class="mono" style="font-size:10px; font-weight:700; color:var(--muted);">НЕЙРОННЫЕ СВЯЗИ (НИТИ)</span>
             <button data-pull-thread="${sp.id}" class="mono" style="font-size:11px; font-weight:700; color:#007AFF;">+ Новая нить</button>
           </div>
 
@@ -2645,7 +2669,7 @@
                     </button>
                     <button data-expand-substar="${sub.id}" style="flex:1; text-align:left; font-size:13px; font-weight:600; min-width:0;">
                       <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sub.title)}</div>
-                      <div style="font-size:10px; color:var(--muted);">${sub.mastered ? 'Освоено · Нажми для заметки' : 'В планах (прозрачная) · Нажми для заметки'}</div>
+                      <div style="font-size:10px; color:var(--muted);">${sub.mastered ? 'Освоено · Нажми для заметки' : 'В планах (прозрачный нейрон) · Нажми для заметки'}</div>
                     </button>
                     <button data-open-subnode="${sub.id}" class="mono" style="font-size:11px; color:var(--muted); padding:4px;">↗</button>
                   </div>
@@ -2656,24 +2680,24 @@
                   ` : ''}
                 </div>
               `;
-            }).join('') : '<div style="font-size:12px; color:var(--muted);">Пока нет вытянутых нитей. Нажми «+ Новая нить».</div>'}
+            }).join('') : '<div style="font-size:12px; color:var(--muted);">Пока нет нейронных связей. Нажми «+ Новая нить».</div>'}
           </div>
         `;
       } else {
-        // Sub-star inspector
+        // Connected neuron inspector
         body.innerHTML = `
           <div class="surface-elevated" style="border-radius:16px; padding:12px; display:flex; align-items:center; justify-content:space-between;">
             <div>
-              <div style="font-size:12px; font-weight:700;">${node.mastered ? 'Звезда горит (освоено)' : 'Прозрачная звезда (в планах)'}</div>
-              <div style="font-size:11px; color:var(--muted);">${node.mastered ? 'Навык закреплён в Атласе' : 'Закрой навык, чтобы зажечь нить'}</div>
+              <div style="font-size:12px; font-weight:700;">${node.mastered ? 'Нейрон активен (освоено)' : 'Прозрачный нейрон (в планах)'}</div>
+              <div style="font-size:11px; color:var(--muted);">${node.mastered ? 'Навык закреплён в Атласе' : 'Закрой навык, чтобы активировать связь'}</div>
             </div>
             <button data-toggle-node-mastered="${node.id}" class="btn-primary" style="background:${node.mastered ? 'var(--bg-hover)' : sp.color}; color:${node.mastered ? 'var(--ink)' : '#FFFFFF'};">
-              ${node.mastered ? 'Сбросить' : 'Зажечь ✦'}
+              ${node.mastered ? 'Сбросить' : 'Активировать ✦'}
             </button>
           </div>
 
           <div>
-            <label style="display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px;">Заметка по этой звезде</label>
+            <label style="display:block; font-size:11px; font-weight:600; color:var(--muted); margin-bottom:5px;">Заметка по этому нейрону</label>
             <textarea id="inspSubNodeNoteArea" rows="4" class="field-input" placeholder="Запиши конспект, шаги или выводы...">${escapeHtml(node.note || '')}</textarea>
           </div>
 
@@ -2684,7 +2708,7 @@
           </div>
 
           <button data-open-subnode="${node.parentId || `hub-${node.sphereId}`}" class="btn-secondary" style="width:100%;">
-            ← К главной звезде «${sp.name}»
+            ← К главному нейрону «${sp.name}»
           </button>
         `;
       }
@@ -2893,7 +2917,7 @@
             <div style="font-size:28px;">✎</div>
             <div style="font-size:15px; font-weight:700;">Заметок пока нет</div>
             <div style="font-size:12px; color:var(--muted); max-width:340px;">
-              Нажми «+ Новая заметка» — она сохранится здесь и при желании сразу создаст новую ветку в Атласе.
+              Нажми «+ Новая заметка» — она сохранится здесь и при желании сразу создаст нейронную связь (нить) в Атласе.
             </div>
           </div>
         `;
@@ -2918,7 +2942,7 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
               ${note.atlasNodeId
                 ? `<button data-jump-atlas="${note.atlasNodeId}" class="btn-secondary mono" style="font-size:11px; color:#007AFF;">Атлас ↗</button>`
-                : `<button data-link-note-atlas="${note.id}" class="btn-secondary mono" style="font-size:11px;">+ Ветку в Атлас</button>`
+                : `<button data-link-note-atlas="${note.id}" class="btn-secondary mono" style="font-size:11px;">+ Нить в Атлас</button>`
               }
               <button data-delete-note="${note.id}" style="font-size:12px; color:var(--muted); padding:4px 8px;">Удалить</button>
             </div>
@@ -2933,7 +2957,7 @@
     const advisorHistory = [
       {
         role: 'ai',
-        text: 'Привет! Я анализирую твои 3 главные опоры (Отношения, Работа, Спорт), ритм недели и звёзды Атласа. Спроси меня о фокусе дня или нажми на одну из быстрых кнопок выше.'
+        text: 'Привет! Я анализирую твои 3 главные опоры (Отношения, Работа, Спорт), ритм недели и нейроны Атласа. Спроси меня о фокусе дня или нажми на одну из быстрых кнопок выше.'
       }
     ];
 
@@ -2949,12 +2973,12 @@
       const avg = getCoreAverageProgress();
       const plannedStars = state.atlasNodes.filter(n => !n.isHub && !n.mastered);
 
-      if (q.includes('план') || q.includes('атлас') || q.includes('звезд')) {
+      if (q.includes('план') || q.includes('атлас') || q.includes('нейрон') || q.includes('нит')) {
         if (!plannedStars.length) {
-          return 'Все текущие звёзды в твоём Атласе уже зажжены! Самое время открыть «Атлас» и вытянуть новую нить развития.';
+          return 'Все текущие нейроны в твоём Атласе уже активны! Самое время открыть «Атлас» и вытянуть новую нейронную связь.';
         }
         const list = plannedStars.slice(0, 4).map(s => `• ${s.title} (${getSphere(s.sphereId).name})`).join('\n');
-        return `В твоём Атласе сейчас ${plannedStars.length} прозрачных (запланированных) звёзд:\n${list}\n\nВыбери одну на эту неделю и разбей её на 20-минутные шаги в чек-ине.`;
+        return `В твоём Атласе сейчас ${plannedStars.length} прозрачных (запланированных) нейронов:\n${list}\n\nВыбери один на эту неделю и разбей его на 20-минутные шаги в чек-ине.`;
       }
 
       if (q.includes('фокус') || q.includes('сегодня') || q.includes('шаг')) {
@@ -2990,7 +3014,7 @@
           <div style="font-size:22px; font-weight:800; margin-top:4px;">🔥 ${state.streakDays}</div>
         </div>
         <div class="surface-card" style="border-radius:18px; padding:14px 16px;">
-          <div class="mono" style="font-size:10px; color:var(--muted);">ЗВЁЗДЫ В АТЛАСЕ</div>
+          <div class="mono" style="font-size:10px; color:var(--muted);">НЕЙРОНЫ В АТЛАСЕ</div>
           <div style="font-size:22px; font-weight:800; margin-top:4px;">${masteredSub} / ${totalSub}</div>
         </div>
       `;
@@ -3206,7 +3230,7 @@
           saveState();
           haptic(goal.completed ? 'success' : 'light');
           renderHome();
-          if (goal.completed) showToast('Цель достигнута! Звезда в Атласе зажжена ✦', getSphere(goal.sphereId).color);
+          if (goal.completed) showToast('Цель достигнута! Нейрон в Атласе активирован ✦', getSphere(goal.sphereId).color);
         }
         return;
       }
@@ -3219,7 +3243,7 @@
         return;
       }
 
-      // Atlas Inspector: toggle sub-star mastery from mini ring
+      // Atlas Inspector: toggle connected neuron mastery from mini ring
       const subMasteryBtn = target.closest('[data-toggle-substar-mastery]');
       if (subMasteryBtn) {
         const sub = state.atlasNodes.find(n => n.id === subMasteryBtn.dataset.toggleSubstarMastery);
@@ -3228,7 +3252,7 @@
           if (sub.mastered) {
             haptic('success');
             spawnSynapticPulse(sub.parentId || `hub-${sub.sphereId}`, sub.id, getSphere(sub.sphereId).color, 0.028);
-            showToast(`Звезда «${sub.title}» зажжена ✦`, getSphere(sub.sphereId).color);
+            showToast(`Нейрон «${sub.title}» активирован ✦`, getSphere(sub.sphereId).color);
           }
           saveState();
           renderAtlasLegend();
@@ -3327,7 +3351,7 @@
           note.atlasNodeId = node.id;
           saveState();
           renderNotes();
-          showToast('Ветка добавлена в Атлас ✦', getSphere(note.sphereId).color);
+          showToast('Нейронная связь добавлена в Атлас ✦', getSphere(note.sphereId).color);
         }
         return;
       }
@@ -3355,7 +3379,7 @@
         if (node && area) {
           node.note = area.value;
           saveState();
-          showToast('Заметка звезды сохранена');
+          showToast('Заметка нейрона сохранена');
         }
       }
       if (e.target.id === 'deleteAtlasNodeBtn') {
@@ -3464,7 +3488,7 @@
       document.getElementById('newGoalTitle').value = '';
       document.getElementById('addGoalModal').classList.add('hidden');
       renderHome();
-      showToast('Цель и прозрачная звезда созданы ✦', getSphere(sphereId).color);
+      showToast('Цель и прозрачный нейрон созданы ✦', getSphere(sphereId).color);
     });
 
     document.getElementById('addAtlasNodeForm').addEventListener('submit', e => {
@@ -3506,7 +3530,7 @@
       document.getElementById('mmCardBody').value = '';
       document.getElementById('addMmCardModal').classList.add('hidden');
       renderMindmap();
-      showToast('Карточка и ветка в Атласе созданы ✦', getSphere(sphereId).color);
+      showToast('Карточка и нейрон в Атласе созданы ✦', getSphere(sphereId).color);
     });
 
     document.getElementById('newNoteForm').addEventListener('submit', e => {
@@ -3531,7 +3555,7 @@
       document.getElementById('noteBodyInput').value = '';
       document.getElementById('newNoteModal').classList.add('hidden');
       renderNotes();
-      showToast(syncAtlas ? 'Заметка + ветка в Атласе сохранены ✦' : 'Заметка сохранена');
+      showToast(syncAtlas ? 'Заметка + нейрон в Атласе сохранены ✦' : 'Заметка сохранена');
     });
 
     document.getElementById('aiSettingsForm').addEventListener('submit', e => {
@@ -3586,7 +3610,7 @@
         const pts = Array.from(atlasPointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (atlasPinchStartDist > 8) {
-          targetZoom = Math.max(0.5, Math.min(2.6, atlasPinchStartZoom * (dist / atlasPinchStartDist)));
+          targetZoom = Math.max(0.45, Math.min(8.5, atlasPinchStartZoom * (dist / atlasPinchStartDist)));
         }
         return;
       }
@@ -3626,6 +3650,7 @@
         let hit = null;
         let bestDist = 24;
         projectedNodesCache.forEach(item => {
+          if (item.persp <= 0) return;
           const dist = Math.hypot(item.sx - mx, item.sy - my);
           if (dist < bestDist) {
             bestDist = dist;
@@ -3651,7 +3676,7 @@
 
     atlasCanvas.addEventListener('wheel', e => {
       e.preventDefault();
-      targetZoom = Math.max(0.55, Math.min(2.4, targetZoom - e.deltaY * 0.001));
+      targetZoom = Math.max(0.45, Math.min(8.5, targetZoom * Math.exp(-e.deltaY * 0.0014)));
     }, { passive: false });
 
     // =========================================================================
