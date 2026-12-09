@@ -1,0 +1,1253 @@
+<!-- ... existing code ... -->
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Google Fonts: Inter + JetBrains Mono -->
+<!-- ... existing code ... -->
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --bg-app: #F5F7FA;
+      --card-bg: #FFFFFF;
+      --border-hair: #E6EAF0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-app);
+      color: #0F172A;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.44;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body.app-dark {
+      --bg-app: #0E1015;
+      --card-bg: #151922;
+      --border-hair: rgba(255, 255, 255, 0.08);
+      background-color: #0E1015;
+      color: #F3F4F6;
+    }
+
+    body.app-dark .porcelain-card {
+      background: #151922;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    body.app-dark .glass-pill {
+      background: rgba(21, 25, 34, 0.86);
+      border-color: rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+      color: #F3F4F6;
+    }
+
+    body.app-dark .text-ink { color: #F3F4F6 !important; }
+    body.app-dark .text-muted { color: #8E95A5 !important; }
+    body.app-dark .text-subtle { color: #64748B !important; }
+    body.app-dark .bg-porcelain { background-color: #1B202C !important; }
+    body.app-dark .bg-white { background-color: #151922 !important; }
+    body.app-dark .bg-\[\#FAFBFD\] { background-color: #181D27 !important; }
+    body.app-dark .bg-\[\#F8FAFC\] { background-color: #181D27 !important; }
+    body.app-dark .border-hairline { border-color: rgba(255, 255, 255, 0.08) !important; }
+    body.app-dark .hover\:bg-slate-50:hover,
+    body.app-dark .hover\:bg-\[\#F8FAFC\]:hover,
+    body.app-dark .hover\:bg-\[\#FAFBFD\]:hover { background-color: #1E2433 !important; }
+    body.app-dark .hover\:bg-slate-200\/70:hover { background-color: rgba(255, 255, 255, 0.12) !important; }
+    body.app-dark .bg-ink { background-color: #F3F4F6 !important; color: #0E1015 !important; }
+    body.app-dark .bg-ink .text-white,
+    body.app-dark button.bg-ink { color: #0E1015 !important; }
+    body.app-dark input, body.app-dark textarea, body.app-dark select {
+      background-color: #1B202C !important;
+      color: #F3F4F6 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+
+    body.app-dark .mindmap-grid {
+      background-color: #0E1015;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.15px, transparent 1.15px);
+    }
+
+    body.app-dark .mm-card {
+      background-color: #151922 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+
+    body.app-dark .mm-card-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    body.app-dark .mm-card-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    @media (max-width: 768px) {
+      button, select, input[type="text"] {
+        min-height: 40px;
+      }
+      #nodeInspector {
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: 62vh !important;
+        border-radius: 24px !important;
+      }
+      #nodeInspector.inspector-closed {
+        transform: translateY(120%) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    }
+    @media (min-width: 769px) {
+      #nodeInspector.inspector-closed {
+        transform: translateX(120%) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    }
+
+    button, input, textarea, select, svg text {
+<!-- ... existing code ... -->
+  <!-- ==================== DESKTOP TOP FLOATING NAVIGATION ==================== -->
+  <header class="hidden sm:flex fixed top-0 left-0 right-0 z-40 pt-3.5 px-5 justify-center pointer-events-none">
+    <nav id="topNavPill" class="pointer-events-auto glass-pill rounded-full px-2.5 py-1.5 flex items-center gap-2 transition-colors">
+      <div class="flex items-center gap-2 pl-2.5 pr-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FA2D55] shadow-[0_0_8px_rgba(250,45,85,0.45)]"></span>
+        <span class="font-mono text-[11px] font-bold tracking-[0.14em]">LIFE ATLAS</span>
+        <span id="cloudSyncBadge" class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-slate-500/10 text-muted">Локально</span>
+      </div>
+      <div class="w-px h-4 bg-slate-900/10"></div>
+      <div class="flex items-center gap-1">
+        <button data-nav="home" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Главная</button>
+        <button data-nav="brain" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Мозг 3D</button>
+        <button data-nav="mindmap" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Майндмап</button>
+        <button data-nav="notes" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Заметки</button>
+        <button data-nav="advisor" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Советник</button>
+      </div>
+      <div class="w-px h-4 bg-slate-900/10"></div>
+      <button id="globalThemeToggleBtn" title="Переключить тему" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold hover:bg-slate-500/10 transition">☀︎</button>
+    </nav>
+  </header>
+
+  <!-- ==================== MOBILE TOP STATUS & THEME BAR ==================== -->
+  <div class="sm:hidden fixed top-0 left-0 right-0 z-40 pt-[max(0.5rem,env(safe-area-inset-top))] px-3 flex items-center justify-between pointer-events-none">
+    <div class="pointer-events-auto glass-pill rounded-full px-3 py-1 flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-[#FA2D55]"></span>
+      <span class="font-mono text-[10px] font-bold tracking-[0.12em]">LIFE ATLAS</span>
+      <span id="mobCloudSyncBadge" class="font-mono text-[9px] text-muted">· Локально</span>
+    </div>
+    <button id="mobGlobalThemeBtn" class="pointer-events-auto glass-pill w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold">☀︎</button>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass-pill border-t border-slate-900/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-0.5">
+<!-- ... existing code ... -->
+  <!-- ==================== TAB 1: ГЛАВНАЯ (APPLE FITNESS) ==================== -->
+  <section id="view-home" class="view-section fixed inset-0 overflow-y-auto pt-14 sm:pt-20 pb-24 sm:pb-12 px-4 sm:px-6 select-text">
+    <div class="max-w-4xl mx-auto space-y-5 fade-in">
+<!-- ... existing code ... -->
+    <!-- Top-Left HUD: Title & 5 Lobes -->
+    <aside id="brainHudLeft" class="fixed left-3 sm:left-5 top-14 sm:top-[72px] z-20 w-[232px] max-w-[calc(100vw-165px)] glass-pill rounded-2xl p-2.5 transition-colors">
+      <div class="flex items-center justify-between px-2 mb-1.5">
+<!-- ... existing code ... -->
+    <!-- Top-Right HUD: Labels + Impulses + Theme Toggle -->
+    <div class="fixed right-3 sm:right-5 top-14 sm:top-[72px] z-20 flex flex-col items-end gap-2">
+      <div id="brainHudRight1" class="glass-pill rounded-full p-0.5 flex items-center font-mono text-[10px] transition-colors">
+<!-- ... existing code ... -->
+    <!-- Right Slide-Over / Mobile Bottom-Sheet Node Inspector -->
+    <aside id="nodeInspector" class="fixed right-3 sm:right-5 top-28 sm:top-[156px] bottom-20 sm:bottom-5 z-30 w-[348px] max-w-[calc(100vw-24px)] glass-pill rounded-3xl flex flex-col overflow-hidden drawer-panel inspector-closed">
+      <div class="px-4 py-3 border-b border-slate-900/[0.08] flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="inspDot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+          <span id="inspSphereText" class="font-mono text-[10px] uppercase tracking-wider opacity-70 truncate"></span>
+        </div>
+        <button id="closeNodeInspBtn" class="w-8 h-8 rounded-full hover:bg-slate-500/10 text-xs font-mono">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-4 select-text">
+        <div>
+          <label class="block font-mono text-[10px] uppercase tracking-wider opacity-65 mb-1">Название узла</label>
+          <input id="inspName" type="text" class="w-full px-3 py-2 rounded-xl bg-white/90 text-ink border border-slate-900/10 text-sm font-semibold focus:outline-none focus:border-[#0EA5E9]" />
+        </div>
+
+        <!-- Hub Sub-Stars Accordion List (Shown when clicking a Main Center Star) -->
+        <div id="inspHubSubstarsWrap" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider opacity-65">Подзвёзды и навыки</span>
+            <span id="inspSubstarsCount" class="font-mono text-[10px] opacity-65"></span>
+          </div>
+          <p class="text-[11px] text-muted">Клик по кольцу — отметить прогресс · клик по строке — раскрыть заметку</p>
+          <div id="inspSubstarsList" class="space-y-2"></div>
+        </div>
+
+        <div id="inspSkillControls" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider opacity-65">Статус навыка</span>
+            <span id="inspStatusPill" class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold"></span>
+          </div>
+          <button id="inspToggleMasteredBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold transition shadow-sm"></button>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] uppercase tracking-wider opacity-65">Уровень владения</span>
+              <span id="inspLevelVal" class="font-mono text-xs font-semibold">3 / 5</span>
+            </div>
+            <div id="inspLevelBtns" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="inspSingleNoteWrap">
+          <label class="block font-mono text-[10px] uppercase tracking-wider opacity-65 mb-1">Заметки по узлу</label>
+          <textarea id="inspNote" rows="3" placeholder="Ключевые мысли, план изучения..." class="w-full px-3 py-2 rounded-xl bg-white/90 text-ink border border-slate-900/10 text-xs leading-relaxed focus:outline-none focus:border-[#0EA5E9] resize-none"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <button id="inspAddChildBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-500/10 hover:bg-slate-500/20 text-xs font-semibold transition">
+            + Вытянуть нить отсюда
+          </button>
+          <button id="inspJumpMindmapBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-[#0EA5E9]/15 hover:bg-[#0EA5E9]/25 text-[#0284C7] text-xs font-semibold transition">
+            Открыть на Майндмапе ↗
+          </button>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-900/[0.08] flex items-center justify-between">
+        <button id="inspDeleteNodeBtn" type="button" class="text-xs font-semibold text-[#FA2D55] hover:underline">Удалить узел</button>
+        <span id="inspHubLock" class="hidden font-mono text-[10px] opacity-60">Главная звезда доли</span>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== TAB 3: МАЙНДМАП (OBSIDIAN CANVAS STYLE) ==================== -->
+  <section id="view-mindmap" class="view-section hidden fixed inset-0 mindmap-grid overflow-hidden">
+    <!-- Top Floating Toolbar -->
+    <div class="fixed top-14 sm:top-[70px] left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+<!-- ... existing code ... -->
+  <!-- ==================== TAB 4: ЗАМЕТКИ (TWO-COLUMN JOURNAL) ==================== -->
+  <section id="view-notes" class="view-section hidden fixed inset-0 pt-14 sm:pt-20 pb-20 sm:pb-6 px-4 sm:px-6 select-text overflow-hidden">
+    <div class="max-w-5xl mx-auto h-full grid grid-cols-1 md:grid-cols-12 gap-4 fade-in">
+      <!-- Left Column: Search, Filters, List -->
+      <div class="md:col-span-4 porcelain-card flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-hairline space-y-3">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-ink">Заметки</h1>
+            <button id="openCreateNoteModalBtn" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-xs font-semibold hover:bg-slate-800 transition">+ Новая</button>
+          </div>
+          <input id="notesSearchInp" type="text" placeholder="Поиск по заметкам..." class="w-full px-3 py-2 rounded-xl bg-porcelain border border-hairline text-xs text-ink focus:outline-none focus:border-[#0EA5E9]" />
+          <div id="notesFilterChips" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div id="notesListEl" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+      </div>
+
+      <!-- Right Column: Distraction-Free Editor -->
+      <div class="md:col-span-8 porcelain-card flex flex-col overflow-hidden">
+        <div id="noteEditorEmpty" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8 text-muted">
+          <p class="text-sm font-semibold text-ink">Выберите заметку или создайте новую</p>
+          <p class="text-xs mt-1">Заметки могут сразу создавать новую ветку в 3D-мозге и карточку на Майндмапе.</p>
+        </div>
+
+        <div id="noteEditorWrap" class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-hairline flex flex-wrap items-center justify-between gap-2 bg-[#FAFBFD]">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="edNoteSphere" class="px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs font-semibold text-ink focus:outline-none"></select>
+              <select id="edNoteNode" class="px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs text-muted focus:outline-none max-w-[200px]"></select>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-hairline text-xs text-ink cursor-pointer">
+                <input id="edNoteOnMindmap" type="checkbox" class="accent-[#6366F1]" />
+                <span>На Майндмапе</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="edCreateBranchBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-[#0EA5E9]/15 hover:bg-[#0EA5E9]/25 text-[11px] font-semibold text-[#0284C7] transition">+ Ветку в Мозг</button>
+              <button id="edJumpBrainBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-porcelain hover:bg-slate-200/70 text-[11px] font-semibold text-ink transition">Мозг 3D ↗</button>
+              <button id="edJumpMindmapBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-porcelain hover:bg-slate-200/70 text-[11px] font-semibold text-ink transition">Майндмап ↗</button>
+              <button id="edDeleteNoteBtn" class="px-2.5 py-1.5 rounded-xl hover:bg-red-50 text-[11px] font-semibold text-[#FA2D55] transition">Удалить</button>
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col gap-3 overflow-y-auto">
+            <input id="edNoteTitle" type="text" placeholder="Заголовок заметки..." class="w-full text-xl sm:text-2xl font-bold text-ink bg-transparent focus:outline-none" />
+            <textarea id="edNoteBody" placeholder="Пиши свободно: размышления, выводы, списки..." class="flex-1 w-full text-sm text-ink/90 leading-relaxed bg-transparent focus:outline-none resize-none min-h-[220px]"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: СОВЕТНИК (HYBRID LOCAL + BYOK GEMINI AI) ==================== -->
+  <section id="view-advisor" class="view-section hidden fixed inset-0 overflow-y-auto pt-14 sm:pt-20 pb-24 sm:pb-8 px-4 sm:px-6 select-text">
+    <div class="max-w-3xl mx-auto h-full flex flex-col gap-4 fade-in min-h-[520px]">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="text-xs font-medium text-muted uppercase tracking-wider">Персональный ИИ-наставник</p>
+          <h1 class="text-3xl font-bold tracking-tight text-ink mt-0.5">Советник</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="advisorEngineBadge" class="px-3 py-1.5 rounded-full bg-white border border-hairline font-mono text-[11px] font-semibold text-ink">Локальный анализ</span>
+          <button id="openAiKeyModalBtn" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-hairline text-xs font-semibold text-ink transition">Ключ ИИ</button>
+          <button id="resetDemoDataBtn" class="text-[11px] font-mono text-subtle hover:text-ink transition ml-1">Сброс</button>
+        </div>
+      </div>
+
+      <!-- Diagnostic Strip -->
+      <div id="advisorDiagStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+      <!-- Chat Card -->
+      <div class="porcelain-card flex-1 flex flex-col overflow-hidden min-h-[380px]">
+        <div id="advisorMessages" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
+
+        <div class="p-4 border-t border-hairline bg-[#FAFBFD] space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="advisor-quick px-3 py-1.5 rounded-full bg-white border border-hairline text-xs font-medium text-muted hover:text-ink transition">Разбор недели</button>
+            <button type="button" class="advisor-quick px-3 py-1.5 rounded-full bg-white border border-hairline text-xs font-medium text-muted hover:text-ink transition">Что закрыть сегодня?</button>
+            <button type="button" class="advisor-quick px-3 py-1.5 rounded-full bg-white border border-hairline text-xs font-medium text-muted hover:text-ink transition">Белые пятна мозга</button>
+            <button type="button" class="advisor-quick px-3 py-1.5 rounded-full bg-white border border-hairline text-xs font-medium text-muted hover:text-ink transition">Идея для отношений</button>
+          </div>
+          <form id="advisorForm" class="flex gap-2">
+            <input id="advisorInput" type="text" placeholder="Спроси о кольцах, 3D-мозге, майндмапе или целях..." class="flex-1 px-4 py-2.5 rounded-full bg-white border border-hairline text-sm text-ink focus:outline-none focus:border-[#0EA5E9]" />
+            <button id="advisorSendBtn" type="submit" class="px-5 py-2.5 rounded-full bg-ink text-white text-xs font-semibold hover:bg-slate-800 transition shrink-0">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+<!-- ... existing code ... -->
+  <!-- Modal: Create Note (+ Direct 3D Brain Branch) -->
+  <div id="createNoteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-[4px]">
+    <div class="porcelain-card w-full max-w-md p-6 space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-ink">Новая заметка</h3>
+        <button id="closeCreateNoteModal" class="w-8 h-8 rounded-full bg-porcelain text-muted text-xs font-mono">✕</button>
+      </div>
+      <form id="createNoteForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Заголовок</label>
+          <input id="cnTitle" type="text" required placeholder="Например: Список книг на лето" class="w-full px-3.5 py-2.5 rounded-xl bg-porcelain border border-hairline text-sm text-ink focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Сфера</label>
+            <select id="cnSphere" class="w-full px-3 py-2.5 rounded-xl bg-porcelain border border-hairline text-xs font-medium text-ink focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Родительская звезда</label>
+            <select id="cnParentStar" class="w-full px-3 py-2.5 rounded-xl bg-porcelain border border-hairline text-xs font-medium text-ink focus:outline-none"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Текст заметки</label>
+          <textarea id="cnBody" rows="3" placeholder="Мысли, шаги, детали..." class="w-full px-3.5 py-2.5 rounded-xl bg-porcelain border border-hairline text-xs text-ink focus:outline-none resize-none"></textarea>
+        </div>
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-porcelain border border-hairline cursor-pointer">
+            <input id="cnAddToBrain" type="checkbox" checked class="w-4 h-4 accent-[#0EA5E9]" />
+            <div>
+              <p class="text-xs font-semibold text-ink">Добавить ветку в 3D-мозг</p>
+              <p class="text-[11px] text-muted">Создаст подзвезду с нитью и сохранит заметку внутри</p>
+            </div>
+          </label>
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-porcelain border border-hairline cursor-pointer">
+            <input id="cnAddToMindmap" type="checkbox" class="w-4 h-4 accent-[#6366F1]" />
+            <span class="text-xs font-semibold text-ink">Также добавить карточку на Майндмап</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelCreateNoteBtn" class="px-4 py-2 rounded-full text-xs font-semibold text-muted">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-ink text-white text-xs font-semibold">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Personal Gemini API Key (BYOK) -->
+  <div id="aiKeyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-[4px]">
+    <div class="porcelain-card w-full max-w-md p-6 space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-ink">Персональный ключ Gemini AI</h3>
+        <button id="closeAiKeyModal" class="w-8 h-8 rounded-full bg-porcelain text-muted text-xs font-mono">✕</button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        Без ключа Советник бесплатно анализирует твои кольца, серию и 3D-мозг локально прямо на устройстве.
+        Если хочешь живые диалоги с нейросетью — вставь свой бесплатный ключ из <strong>aistudio.google.com</strong>. Он сохранится только в твоём личном облаке.
+      </p>
+      <form id="aiKeyForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Gemini API Key</label>
+          <input id="aiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-porcelain border border-hairline text-xs font-mono text-ink focus:outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="clearAiKeyBtn" class="text-xs font-semibold text-[#FA2D55] hover:underline">Удалить ключ</button>
+          <div class="flex gap-2">
+            <button type="button" id="cancelAiKeyBtn" class="px-4 py-2 rounded-full text-xs font-semibold text-muted">Отмена</button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-ink text-white text-xs font-semibold">Сохранить</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. TELEGRAM MINI APP SDK + CHUNKED CLOUD STORAGE + UNIFIED DATA MODEL
+    // =========================================================================
+    const STORAGE_KEY = 'life_atlas_v6';
+    const GEMINI_KEY_STORAGE = 'la_gemini_key';
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    let personalGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+
+    function triggerHaptic(type = 'light') {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+        else tg.HapticFeedback.impactOccurred(type);
+      } catch (e) {}
+    }
+
+    function updateSyncBadge(modeText) {
+      const b1 = document.getElementById('cloudSyncBadge');
+      const b2 = document.getElementById('mobCloudSyncBadge');
+      if (b1) b1.textContent = modeText;
+      if (b2) b2.textContent = '· ' + modeText;
+    }
+
+    function initTelegramWebApp() {
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+        if (typeof tg.disableVerticalSwipes === 'function') {
+          tg.disableVerticalSwipes();
+        }
+      } catch (e) {}
+    }
+
+    function syncTelegramThemeColors(isDark) {
+      if (!tg) return;
+      try {
+        const bg = isDark ? '#0E1015' : '#F5F7FA';
+        if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bg);
+        if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bg);
+      } catch (e) {}
+    }
+
+    function saveToTelegramCloud(jsonStr) {
+      if (!tg || !tg.CloudStorage) return;
+      try {
+        const CHUNK_SIZE = 3400;
+        const chunks = [];
+        for (let i = 0; i < jsonStr.length; i += CHUNK_SIZE) {
+          chunks.push(jsonStr.slice(i, i + CHUNK_SIZE));
+        }
+        tg.CloudStorage.setItem('la_meta', JSON.stringify({ count: chunks.length, ts: Date.now() }), err => {
+          if (!err) updateSyncBadge('TG Cloud ✓');
+        });
+        chunks.forEach((chunk, idx) => {
+          tg.CloudStorage.setItem(`la_c_${idx}`, chunk);
+        });
+        if (personalGeminiKey) {
+          tg.CloudStorage.setItem(GEMINI_KEY_STORAGE, personalGeminiKey);
+        }
+      } catch (e) {}
+    }
+
+    function hydrateFromTelegramCloud(onLoaded) {
+      if (!tg || !tg.CloudStorage) return;
+      try {
+        tg.CloudStorage.getItem(GEMINI_KEY_STORAGE, (err, val) => {
+          if (!err && val) {
+            personalGeminiKey = val;
+            localStorage.setItem(GEMINI_KEY_STORAGE, val);
+            if (currentView === 'advisor') renderAdvisor();
+          }
+        });
+        tg.CloudStorage.getItem('la_meta', (err, metaRaw) => {
+          if (err || !metaRaw) {
+            // First launch in TG: push initial state to TG Cloud
+            saveToTelegramCloud(JSON.stringify(state));
+            return;
+          }
+          const meta = JSON.parse(metaRaw);
+          if (!meta || !meta.count) return;
+          const keys = Array.from({ length: meta.count }, (_, i) => `la_c_${i}`);
+          tg.CloudStorage.getItems(keys, (err2, items) => {
+            if (err2 || !items) return;
+            const joined = keys.map(k => items[k] || '').join('');
+            if (!joined) return;
+            try {
+              const cloudParsed = JSON.parse(joined);
+              if (cloudParsed && typeof cloudParsed === 'object') {
+                state = mergeWithDefaults(cloudParsed);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                updateSyncBadge('TG Cloud ✓');
+                if (onLoaded) onLoaded();
+              }
+            } catch (parseErr) {}
+          });
+        });
+      } catch (e) {}
+    }
+
+    const SPHERES = [
+      { id: 'relations', name: 'Отношения', sub: 'Девушка, дом, семья',       core: true,  color: '#FA2D55', color2: '#FF6482', target: 100, hubPos: [ 2.35,  0.85,  1.45] },
+      { id: 'work',      name: 'Работа',    sub: 'Карьера, успехи, доход',    core: true,  color: '#10B981', color2: '#34D399', target: 100, hubPos: [-2.35,  1.05,  1.35] },
+      { id: 'sport',     name: 'Спорт',     sub: 'Тело, тренировки, дисциплина', core: true, color: '#0EA5E9', color2: '#38BDF8', target: 100, hubPos: [ 0.05, -1.65,  1.65] },
+      { id: 'growth',    name: 'Развитие',  sub: 'Книги, английский, кругозор', core: false, color: '#6366F1', color2: '#818CF8', target: 100, hubPos: [-2.05, -0.45, -2.05] },
+      { id: 'projects',  name: 'Проекты',   sub: 'Хобби, идеи, свой доход',   core: false, color: '#F59E0B', color2: '#FBBF24', target: 100, hubPos: [ 2.05, -0.35, -1.95] },
+    ];
+// ... existing code ...
+      const nodes = [
+        ...hubs,
+        ...placeNodes('hub_relations', 'relations', [
+          { id: 'n_r1', title: 'Свидания вдвоём',            status: 'mastered', level: 4, horizon: 'week',  notes: 'Традиция проводить тёплый вечер вдвоём каждую неделю без телефонов.' },
+          { id: 'n_r2', title: 'Доброе утро и забота',       status: 'mastered', level: 5,                  notes: 'Маленькие ежедневные знаки внимания, поддержка и тёплые слова.' },
+          { id: 'n_r3', title: 'Честный разговор по душам',  status: 'mastered', level: 5,                  notes: 'Открыто обсуждать планы, чувства и мечты.' },
+          { id: 'n_r4', title: 'Приятный сюрприз / подарок', status: 'planned',            horizon: 'month', notes: 'Выбрать и подарить девушке продуманный подарок без повода в этом месяце.' },
+          { id: 'n_r5', title: 'Большой отпуск вдвоём',      status: 'planned',            horizon: 'year',  notes: 'Спланировать маршрут и поехать в путешествие мечты.' },
+        ]),
+        ...placeNodes('hub_work', 'work', [
+          { id: 'n_w1', title: 'Глубокий фокус 2 часа', status: 'mastered', level: 4, notes: 'Утренние блоки без уведомлений.' },
+          { id: 'n_w2', title: 'Финансовый учёт',       status: 'mastered', level: 4, notes: 'Контроль доходов и подушки безопасности.' },
+          { id: 'n_w3', title: 'Закрыть все спринты недели', status: 'mastered', level: 5, horizon: 'week', notes: 'Системное выполнение ключевых задач.' },
+          { id: 'n_w4', title: 'Выйти на новый уровень дохода', status: 'planned', horizon: 'halfyear', notes: 'Подготовить аргументы и расширить зону ответственности.' },
+          { id: 'n_w5', title: 'Финансовая подушка на 6 мес', status: 'planned', horizon: 'year', notes: 'Спокойствие и свобода решений.' },
+        ]),
+        ...placeNodes('hub_sport', 'sport', [
+          { id: 'n_s1', title: 'Силовые тренировки', status: 'mastered', level: 4, notes: 'База дисциплины и энергии.' },
+          { id: 'n_s2', title: 'Режим сна 7.5 часов', status: 'mastered', level: 4, notes: 'Восстановление и ясная голова.' },
+          { id: 'n_s3', title: 'Чистое питание и вода', status: 'mastered', level: 3, notes: 'Достаточно белка и 2 л воды.' },
+          { id: 'n_s4', title: 'Стабильные 3 тренировки в неделю', status: 'planned', horizon: 'month', notes: 'Закрепить ритм без пропусков.' },
+          { id: 'n_s5', title: 'Подтягивания 15 раз чисто', status: 'planned', horizon: 'halfyear', notes: 'Прогрессия нагрузок каждую неделю.' },
+        ]),
+        ...placeNodes('hub_growth', 'growth', [
+          { id: 'n_g1', title: 'Конспекты прочитанного', status: 'mastered', level: 4, notes: 'Выписывать 3 главные мысли из книги.' },
+          { id: 'n_g2', title: 'Вечернее чтение 20 стр', status: 'mastered', level: 3, notes: 'Чтение перед сном вместо ленты.' },
+          { id: 'n_g3', title: 'Прочитать «Капитанскую дочку»', status: 'planned', horizon: 'month', notes: 'Классика Пушкина — цель месяца.' },
+          { id: 'n_g4', title: 'Английский уровень B2', status: 'planned', horizon: 'halfyear', notes: 'Свободное чтение и разговорная практика.' },
+          { id: 'n_g5', title: '12 книг за год', status: 'planned', horizon: 'year', notes: 'По одной сильной книге каждый месяц.' },
+        ]),
+        ...placeNodes('hub_projects', 'projects', [
+          { id: 'n_p1', title: 'Свой LIFE ATLAS', status: 'mastered', level: 4, notes: 'Личная система баланса, мозга и заметок.' },
+          { id: 'n_p2', title: 'Банк полезных идей', status: 'mastered', level: 3, notes: 'Фиксировать гипотезы и проверять лучшие.' },
+          { id: 'n_p3', title: 'Запустить свой пет-проект', status: 'planned', horizon: 'halfyear', notes: 'Довести идею до первых пользователей.' },
+          { id: 'n_p4', title: 'Первые клиенты / доход с хобби', status: 'planned', horizon: 'year', notes: 'Превратить интерес в дополнительный доход.' },
+        ]),
+      ];
+// ... existing code ...
+      return {
+        theme: 'light',
+        streak: 7,
+        pauseUntil: null,
+        actions: [
+// ... existing code ...
+        mindmap: { cards, edges }
+      };
+    }
+
+    function mergeWithDefaults(parsed) {
+      const defaults = createInitialState();
+      return {
+        ...defaults,
+        ...parsed,
+        theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        streak: typeof parsed.streak === 'number' ? parsed.streak : defaults.streak,
+        pauseUntil: parsed.pauseUntil ?? null,
+        actions: Array.isArray(parsed.actions) ? parsed.actions : defaults.actions,
+        weekHistory: Array.isArray(parsed.weekHistory) ? parsed.weekHistory : defaults.weekHistory,
+        nodes: Array.isArray(parsed.nodes) && parsed.nodes.length ? parsed.nodes : defaults.nodes,
+        crossLinks: Array.isArray(parsed.crossLinks) ? parsed.crossLinks : defaults.crossLinks,
+        notes: Array.isArray(parsed.notes) ? parsed.notes : defaults.notes,
+        mindmap: {
+          cards: Array.isArray(parsed.mindmap?.cards) ? parsed.mindmap.cards : defaults.mindmap.cards,
+          edges: Array.isArray(parsed.mindmap?.edges) ? parsed.mindmap.edges : defaults.mindmap.edges,
+        }
+      };
+    }
+
+    function loadState() {
+      const defaults = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return defaults;
+        return mergeWithDefaults(parsed);
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      const serialized = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+      saveToTelegramCloud(serialized);
+    }
+
+    function applyGlobalTheme(themeName) {
+      const isDark = themeName === 'dark';
+      state.theme = isDark ? 'dark' : 'light';
+      brainTheme = state.theme;
+      document.body.classList.toggle('app-dark', isDark);
+
+      const icon = isDark ? '☾' : '☀︎';
+      const b1 = document.getElementById('globalThemeToggleBtn');
+      const b2 = document.getElementById('mobGlobalThemeBtn');
+      if (b1) b1.textContent = icon;
+      if (b2) b2.textContent = icon;
+
+      syncTelegramThemeColors(isDark);
+      saveState();
+      switchView(currentView);
+    }
+
+    // =========================================================================
+    // 2. HELPERS, PROGRESS & TOAST
+    // =========================================================================
+// ... existing code ...
+    function toggleActionById(actionId) {
+      const act = state.actions.find(x => x.id === actionId);
+      if (!act) return;
+      const sp = getSphere(act.sphereId);
+      const before = getSphereProgress(act.sphereId).pct;
+      act.done = !act.done;
+      const after = getSphereProgress(act.sphereId).pct;
+      saveState();
+
+      if (act.done) {
+        triggerLobeImpulseCascade(act.sphereId);
+        if (before < 100 && after >= 100) {
+          triggerHaptic('success');
+          showToast(`Кольцо «${sp.name}» закрыто!`, 'Отличная работа сегодня', sp.color);
+        } else {
+          triggerHaptic('light');
+        }
+      } else {
+        triggerHaptic('light');
+      }
+
+      if (currentView === 'home') renderHome();
+      if (currentView === 'mindmap') renderMindmap();
+    }
+
+    function toggleNodeMasteryById(nodeId) {
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node || node.isHub) return;
+      node.status = node.status === 'mastered' ? 'planned' : 'mastered';
+      if (node.status === 'mastered') {
+        node.level = Math.max(3, node.level || 3);
+        const sp = getSphere(node.sphereId);
+        triggerLobeImpulseCascade(node.sphereId, node.id);
+        triggerHaptic('success');
+        showToast(`Навык закрыт: ${node.title}`, 'Нейрон в 3D-мозге активирован', sp.color);
+      } else {
+        triggerHaptic('light');
+      }
+      saveState();
+      if (currentView === 'home') renderHome();
+      if (currentView === 'mindmap') renderMindmap();
+      if (currentView === 'brain') {
+        renderBrainHUD();
+        if (selectedBrainNodeId === node.id || selectedBrainNodeId === node.parentId) {
+          openNodeInspector(selectedBrainNodeId);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION
+    // =========================================================================
+    let currentView = 'home';
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(s => {
+        s.classList.toggle('hidden', s.id !== `view-${view}`);
+      });
+
+      const darkNav = state.theme === 'dark';
+      const navPill = document.getElementById('topNavPill');
+      if (navPill) {
+        navPill.className = `pointer-events-auto rounded-full px-2.5 py-1.5 flex items-center gap-2 transition-colors ${darkNav ? 'glass-dark' : 'glass-pill text-ink'}`;
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const on = b.dataset.nav === view;
+        if (darkNav) {
+          b.className = `nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${on ? 'bg-white text-[#0E1015]' : 'text-slate-300 hover:text-white'}`;
+        } else {
+          b.className = `nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${on ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`;
+        }
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach(b => {
+        const on = b.dataset.nav === view;
+        b.classList.toggle('text-ink', on);
+        b.classList.toggle('text-subtle', !on);
+      });
+
+      if (view === 'home') renderHome();
+      else if (view === 'brain') {
+        initBrainCanvasIfNeeded();
+        resizeBrainCanvas();
+        renderBrainHUD();
+      } else if (view === 'mindmap') {
+        renderMindmap();
+        if (!mmHasFittedOnce) {
+          mmHasFittedOnce = true;
+          setTimeout(fitMindmapToView, 20);
+        }
+      } else if (view === 'notes') renderNotes();
+      else if (view === 'advisor') renderAdvisor();
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        triggerHaptic('light');
+        switchView(btn.dataset.nav);
+      });
+    });
+
+    document.getElementById('globalThemeToggleBtn').addEventListener('click', () => {
+      triggerHaptic('light');
+      applyGlobalTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+    document.getElementById('mobGlobalThemeBtn').addEventListener('click', () => {
+      triggerHaptic('light');
+      applyGlobalTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    // =========================================================================
+    // 4. TAB 1: ГЛАВНАЯ (APPLE FITNESS RINGS)
+// ... existing code ...
+    function renderBrainHUD() {
+      const isDark = state.theme === 'dark';
+      brainTheme = state.theme;
+      const sec = document.getElementById('view-brain');
+      sec.style.background = isDark ? '#121316' : '#F5F7FA';
+
+      ['brainHudLeft', 'brainHudRight1', 'brainThemeToggle', 'toggleImpulsesBtn', 'resetBrainViewBtn', 'brainHintPill', 'nodeInspector'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('glass-dark', isDark);
+        el.classList.toggle('glass-pill', !isDark);
+      });
+// ... existing code ...
+    document.querySelectorAll('.btheme-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        triggerHaptic('light');
+        applyGlobalTheme(b.dataset.btheme);
+      });
+    });
+    document.getElementById('toggleImpulsesBtn').addEventListener('click', () => {
+      brainImpulsesOn = !brainImpulsesOn;
+      if (!brainImpulsesOn) synapticImpulses = [];
+      renderBrainHUD();
+    });
+    document.getElementById('resetBrainViewBtn').addEventListener('click', () => {
+      closeNodeInspector();
+      focusBrainLobe(null);
+    });
+
+    // Node Inspector (supports both Main Hub Sub-stars Accordion & Individual Neuron View)
+    let expandedSubstarId = null;
+
+    function getSubstarProgressPct(n) {
+      if (n.status === 'mastered') return 100;
+      const lvl = Math.max(1, Math.min(5, n.level || 1));
+      return lvl <= 1 ? 20 : Math.min(80, lvl * 20);
+    }
+
+    function renderSubstarMiniRing(pct, color, isDone) {
+      const r = 9;
+      const circ = 2 * Math.PI * r;
+      const off = circ * (1 - pct / 100);
+      return `
+        <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0">
+          <circle cx="12" cy="12" r="${r}" fill="none" stroke="${color}28" stroke-width="2.6" />
+          <circle cx="12" cy="12" r="${r}" fill="none" stroke="${color}" stroke-width="2.6"
+            stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
+            transform="rotate(-90 12 12)" />
+          ${isDone ? `<path d="M8.5 12.2l2.3 2.3 4.7-4.8" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        </svg>
+      `;
+    }
+
+    function openNodeInspector(nodeId) {
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+      selectedBrainNodeId = nodeId;
+      const sp = getSphere(node.sphereId);
+
+      document.getElementById('inspDot').style.background = sp.color;
+      document.getElementById('inspSphereText').textContent = `${sp.name} · ${node.isHub ? 'ГЛАВНАЯ ЗВЕЗДА' : 'ПОДЗВЕЗДА'}`;
+      document.getElementById('inspName').value = node.title;
+      document.getElementById('inspNote').value = node.notes || '';
+
+      const hubWrap = document.getElementById('inspHubSubstarsWrap');
+      const controls = document.getElementById('inspSkillControls');
+      const singleNoteWrap = document.getElementById('inspSingleNoteWrap');
+      const delBtn = document.getElementById('inspDeleteNodeBtn');
+      const hubLock = document.getElementById('inspHubLock');
+
+      if (node.isHub) {
+        hubWrap.classList.remove('hidden');
+        controls.classList.add('hidden');
+        singleNoteWrap.classList.add('hidden');
+        delBtn.classList.add('hidden');
+        hubLock.classList.remove('hidden');
+
+        const substars = state.nodes.filter(n => !n.isHub && n.sphereId === node.sphereId);
+        const doneCount = substars.filter(n => n.status === 'mastered').length;
+        document.getElementById('inspSubstarsCount').textContent = `${doneCount}/${substars.length} закрыто`;
+
+        const listEl = document.getElementById('inspSubstarsList');
+        listEl.innerHTML = substars.map(sub => {
+          const isDone = sub.status === 'mastered';
+          const pct = getSubstarProgressPct(sub);
+          const isOpen = expandedSubstarId === sub.id;
+          return `
+            <div class="rounded-2xl border border-slate-900/10 bg-white/80 overflow-hidden transition">
+              <div class="flex items-center justify-between gap-2 px-3 py-2.5">
+                <button type="button" data-sub-ring="${sub.id}" title="Нажми, чтобы отметить/изменить прогресс" class="flex items-center justify-center rounded-full hover:scale-110 transition shrink-0">
+                  ${renderSubstarMiniRing(pct, sp.color, isDone)}
+                </button>
+                <button type="button" data-sub-expand="${sub.id}" class="flex-1 min-w-0 text-left flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold truncate ${isDone ? 'line-through opacity-65' : 'text-ink'}">${sub.title}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="font-mono text-[10px] font-semibold" style="color:${sp.color}">${pct}%</span>
+                    <span class="text-[11px] opacity-60 transition-transform ${isOpen ? 'rotate-180' : ''}">▾</span>
+                  </div>
+                </button>
+              </div>
+              ${isOpen ? `
+                <div class="px-3 pb-3 pt-1 border-t border-slate-900/[0.06] space-y-2.5 fade-in">
+                  <textarea data-sub-note="${sub.id}" rows="3" placeholder="Заметка по этой подзвезде..." class="w-full px-2.5 py-2 rounded-xl bg-porcelain text-xs text-ink leading-relaxed focus:outline-none resize-none">${sub.notes || ''}</textarea>
+                  <div class="flex items-center justify-between gap-2">
+                    <button type="button" data-sub-toggle="${sub.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition" style="${isDone ? 'background:#E2E8F0;color:#334155;' : `background:${sp.color};color:#FFF;`}">
+                      ${isDone ? 'Вернуть в планы' : '✓ Закрыть навык'}
+                    </button>
+                    <button type="button" data-sub-focus="${sub.id}" class="px-2.5 py-1.5 rounded-lg bg-porcelain hover:bg-slate-200/70 font-mono text-[10px] font-semibold text-ink transition">
+                      К звезде ↗
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-sub-ring]').forEach(b => {
+          b.addEventListener('click', e => {
+            e.stopPropagation();
+            toggleNodeMasteryById(b.dataset.subRing);
+          });
+        });
+        listEl.querySelectorAll('[data-sub-expand]').forEach(b => {
+          b.addEventListener('click', () => {
+            const sid = b.dataset.subExpand;
+            expandedSubstarId = expandedSubstarId === sid ? null : sid;
+            triggerHaptic('light');
+            openNodeInspector(node.id);
+          });
+        });
+        listEl.querySelectorAll('[data-sub-note]').forEach(ta => {
+          ta.addEventListener('input', e => {
+            const sub = state.nodes.find(x => x.id === ta.dataset.subNote);
+            if (sub) {
+              sub.notes = e.target.value;
+              const linkedNote = state.notes.find(nt => nt.nodeId === sub.id);
+              if (linkedNote) linkedNote.body = e.target.value;
+              saveState();
+            }
+          });
+        });
+        listEl.querySelectorAll('[data-sub-toggle]').forEach(b => {
+          b.addEventListener('click', () => toggleNodeMasteryById(b.dataset.subToggle));
+        });
+        listEl.querySelectorAll('[data-sub-focus]').forEach(b => {
+          b.addEventListener('click', () => {
+            const sub = state.nodes.find(x => x.id === b.dataset.subFocus);
+            if (sub) {
+              triggerLobeImpulseCascade(sub.sphereId, sub.id);
+              openNodeInspector(sub.id);
+            }
+          });
+        });
+      } else {
+        hubWrap.classList.add('hidden');
+        controls.classList.remove('hidden');
+        singleNoteWrap.classList.remove('hidden');
+        delBtn.classList.remove('hidden');
+        hubLock.classList.add('hidden');
+
+        const pill = document.getElementById('inspStatusPill');
+        const btn = document.getElementById('inspToggleMasteredBtn');
+        if (node.status === 'mastered') {
+          pill.textContent = '● Освоен';
+          pill.className = 'font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] font-semibold';
+          btn.style.background = '#E2E8F0';
+          btn.style.color = '#334155';
+          btn.textContent = 'Вернуть в планируемые';
+        } else {
+          pill.textContent = '○ В планах';
+          pill.className = 'font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-slate-500/15 text-muted font-semibold';
+          btn.style.background = sp.color;
+          btn.style.color = '#FFFFFF';
+          btn.textContent = '✦ Закрыть навык · Активировать нейрон';
+        }
+
+        document.getElementById('inspLevelVal').textContent = `${node.level || 1} / 5`;
+        document.getElementById('inspLevelBtns').innerHTML = [1, 2, 3, 4, 5].map(lvl => `
+          <button type="button" data-lvl="${lvl}" class="py-1.5 rounded-lg font-mono text-xs font-semibold transition ${node.level === lvl ? 'text-white' : 'bg-slate-500/10 hover:bg-slate-500/20'}" style="${node.level === lvl ? `background:${sp.color}` : ''}">${lvl}</button>
+        `).join('');
+        document.getElementById('inspLevelBtns').querySelectorAll('[data-lvl]').forEach(b => {
+          b.addEventListener('click', () => {
+            node.level = Number(b.dataset.lvl);
+            saveState();
+            openNodeInspector(node.id);
+          });
+        });
+      }
+
+      document.getElementById('nodeInspector').classList.remove('inspector-closed');
+    }
+
+    function closeNodeInspector() {
+      selectedBrainNodeId = null;
+      document.getElementById('nodeInspector').classList.add('inspector-closed');
+    }
+
+    document.getElementById('closeNodeInspBtn').addEventListener('click', closeNodeInspector);
+// ... existing code ...
+      const onMap = state.mindmap.cards.some(c => c.type === 'note' && c.refId === activeNote.id);
+      document.getElementById('edNoteOnMindmap').checked = onMap;
+      document.getElementById('edNoteTitle').value = activeNote.title;
+      document.getElementById('edNoteBody').value = activeNote.body;
+
+      document.getElementById('edCreateBranchBtn').classList.toggle('hidden', Boolean(activeNote.nodeId));
+      document.getElementById('edJumpBrainBtn').classList.toggle('hidden', !activeNote.nodeId);
+      document.getElementById('edJumpMindmapBtn').classList.toggle('hidden', !onMap);
+    }
+
+    function populateCreateNoteParentStars(sphereId) {
+      const sel = document.getElementById('cnParentStar');
+      const sphereNodes = state.nodes.filter(n => n.sphereId === sphereId);
+      sel.innerHTML = sphereNodes.map(n => `<option value="${n.id}">${n.isHub ? '★ Центр: ' : '↳ '}${n.title}</option>`).join('');
+      sel.value = `hub_${sphereId}`;
+    }
+
+    document.getElementById('notesSearchInp').addEventListener('input', e => { notesSearch = e.target.value; renderNotes(); });
+    document.getElementById('openCreateNoteModalBtn').addEventListener('click', () => {
+      const defaultSp = notesFilter === 'all' ? 'growth' : notesFilter;
+      const spSel = document.getElementById('cnSphere');
+      spSel.innerHTML = SPHERES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      spSel.value = defaultSp;
+      populateCreateNoteParentStars(defaultSp);
+      document.getElementById('cnTitle').value = '';
+      document.getElementById('cnBody').value = '';
+      document.getElementById('cnAddToBrain').checked = true;
+      document.getElementById('cnAddToMindmap').checked = false;
+      document.getElementById('createNoteModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('cnTitle').focus(), 40);
+    });
+    document.getElementById('cnSphere').addEventListener('change', e => populateCreateNoteParentStars(e.target.value));
+    document.getElementById('closeCreateNoteModal').addEventListener('click', () => document.getElementById('createNoteModal').classList.add('hidden'));
+    document.getElementById('cancelCreateNoteBtn').addEventListener('click', () => document.getElementById('createNoteModal').classList.add('hidden'));
+
+    document.getElementById('createNoteForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('cnTitle').value.trim();
+      const sphereId = document.getElementById('cnSphere').value;
+      const parentId = document.getElementById('cnParentStar').value || `hub_${sphereId}`;
+      const body = document.getElementById('cnBody').value.trim();
+      const addToBrain = document.getElementById('cnAddToBrain').checked;
+      const addToMindmap = document.getElementById('cnAddToMindmap').checked;
+      if (!title) return;
+
+      let createdNodeId = '';
+      if (addToBrain) {
+        const node = createBrainNode(parentId, title, 'planned', body);
+        createdNodeId = node.id;
+        triggerLobeImpulseCascade(sphereId, node.id);
+      }
+
+      const nt = {
+        id: 'nt_' + Date.now(),
+        sphereId,
+        nodeId: createdNodeId,
+        title,
+        body,
+        date: 'Только что',
+        onMindmap: addToMindmap
+      };
+      state.notes.unshift(nt);
+      selectedNoteId = nt.id;
+
+      if (addToMindmap) {
+        const pos = findFreeSpotInSphere(sphereId, 250, 175);
+        state.mindmap.cards.push({
+          id: 'c_' + Date.now(),
+          type: 'note',
+          sphereId,
+          refId: nt.id,
+          nodeId: createdNodeId,
+          x: pos.x,
+          y: pos.y,
+          width: 250,
+          title,
+          body
+        });
+        resolveGroupCollisions(sphereId);
+      }
+
+      saveState();
+      triggerHaptic('success');
+      document.getElementById('createNoteModal').classList.add('hidden');
+      renderNotes();
+      showToast('Заметка сохранена', addToBrain ? 'Новая ветка добавлена в 3D-мозг' : '', getSphere(sphereId).color);
+    });
+
+    document.getElementById('edCreateBranchBtn').addEventListener('click', () => {
+      const nt = state.notes.find(n => n.id === selectedNoteId);
+      if (!nt || nt.nodeId) return;
+      const node = createBrainNode(`hub_${nt.sphereId}`, nt.title || 'Заметка', 'planned', nt.body || '');
+      nt.nodeId = node.id;
+      const mmCard = state.mindmap.cards.find(c => c.type === 'note' && c.refId === nt.id);
+      if (mmCard) mmCard.nodeId = node.id;
+      triggerLobeImpulseCascade(nt.sphereId, node.id);
+      triggerHaptic('success');
+      saveState();
+      renderNotes();
+      showToast('Ветка создана в 3D-мозге', nt.title, getSphere(nt.sphereId).color);
+    });
+
+    document.getElementById('edNoteTitle').addEventListener('input', e => {
+      const nt = state.notes.find(n => n.id === selectedNoteId);
+      if (nt) {
+        nt.title = e.target.value;
+        if (nt.nodeId) {
+          const nd = state.nodes.find(x => x.id === nt.nodeId);
+          if (nd) nd.title = e.target.value;
+        }
+        saveState();
+      }
+    });
+    document.getElementById('edNoteBody').addEventListener('input', e => {
+      const nt = state.notes.find(n => n.id === selectedNoteId);
+      if (nt) {
+        nt.body = e.target.value;
+        if (nt.nodeId) {
+          const nd = state.nodes.find(x => x.id === nt.nodeId);
+          if (nd) nd.notes = e.target.value;
+        }
+        saveState();
+      }
+    });
+// ... existing code ...
+    // =========================================================================
+    // 8. TAB 5: СОВЕТНИК (ZERO-TOKEN SMART LOCAL ENGINE + BYOK GEMINI API)
+    // =========================================================================
+    const advisorHistory = [
+      { role: 'model', text: 'Привет! Я анализирую твои кольца дня, 7-дневный ритм, связи на Майндмапе и 3D-мозг. Работаю сразу без токенов, а при желании можешь подключить свой бесплатный ключ Gemini в кнопке **«Ключ ИИ»**.' }
+    ];
+
+    function formatMd(str) {
+      return str
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-ink">$1</strong>')
+        .replace(/^\s*[-•*]\s+(.+)$/gm, '<div class="flex gap-2 mt-1"><span class="text-subtle">•</span><span>$1</span></div>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function updateAdvisorEngineBadge() {
+      const badge = document.getElementById('advisorEngineBadge');
+      if (!badge) return;
+      if (personalGeminiKey) {
+        badge.textContent = 'Gemini AI ✓';
+        badge.style.color = '#10B981';
+      } else {
+        badge.textContent = 'Локальный анализ';
+        badge.style.color = '';
+      }
+    }
+
+    function renderAdvisor() {
+      updateAdvisorEngineBadge();
+      const skills = state.nodes.filter(n => !n.isHub);
+      const mastered = skills.filter(n => n.status === 'mastered').length;
+      const coreAvg = Math.round((getSphereProgress('relations').pct + getSphereProgress('work').pct + getSphereProgress('sport').pct) / 3);
+// ... existing code ...
+    function buildLocalAdvisorReply(question = '') {
+      const q = question.toLowerCase();
+      const coreStats = ['relations', 'work', 'sport']
+        .map(id => ({ sp: getSphere(id), ...getSphereProgress(id) }))
+        .sort((a, b) => a.pct - b.pct);
+      const allStats = SPHERES
+        .map(sp => ({ sp, ...getSphereProgress(sp.id) }))
+        .sort((a, b) => a.pct - b.pct);
+
+      const plannedNodes = state.nodes.filter(n => !n.isHub && n.status === 'planned');
+      const unclosedToday = state.actions.filter(a => !a.done);
+
+      // 7-day trend calculation
+      const fullWeek = [...state.weekHistory, {
+        day: 'Вс',
+        pct: {
+          relations: getSphereProgress('relations').pct,
+          work: getSphereProgress('work').pct,
+          sport: getSphereProgress('sport').pct
+        }
+      }];
+      const weekAvgs = ['relations', 'work', 'sport'].map(id => ({
+        sp: getSphere(id),
+        avg: Math.round(fullWeek.reduce((s, d) => s + (d.pct[id] || 0), 0) / fullWeek.length)
+      })).sort((a, b) => a.avg - b.avg);
+
+      if (q.includes('недел') || q.includes('баланс')) {
+        return `**Разбор баланса за 7 дней** (серия: **${state.streak} дн.**):\n\n` +
+          `- **Точка роста недели:** **${weekAvgs[0].sp.name}** (в среднем ${weekAvgs[0].avg}%). Запланируй 2 коротких шага в этой сфере на ближайшие 3 дня.\n` +
+          `- **Главная опора:** **${weekAvgs[2].sp.name}** (${weekAvgs[2].avg}%) — здесь отличный ритм.\n` +
+          `- **Сегодня:** до закрытия базы дня сильнее всего ждёт внимания **${coreStats[0].sp.name}** (${coreStats[0].pct}%).`;
+      }
+
+      if (q.includes('сегодн') || q.includes('закрыт') || q.includes('шаг')) {
+        const topSteps = unclosedToday.slice(0, 3);
+        if (!topSteps.length) {
+          return `Все запланированные шаги на сегодня уже выполнены! Твоя серия **${state.streak} дн.** в безопасности. Можешь записать 1 вывод дня в **Заметки**.`;
+        }
+        return `**Что лучше закрыть сегодня в первую очередь:**\n\n` +
+          topSteps.map(a => `- **${a.title}** (${getSphere(a.sphereId).name}, +${a.weight} к кольцу)`).join('\n') +
+          `\n\nЗакрытие этих шагов подтянет просевшее кольцо **${allStats[0].sp.name}** (${allStats[0].pct}%).`;
+      }
+
+      if (q.includes('мозг') || q.includes('пятн') || q.includes('навык') || q.includes('звезд')) {
+        const sample = plannedNodes.slice(0, 4);
+        if (!sample.length) {
+          return `Все текущие подзвёзды в **3D-мозге** уже активированы! Самое время вытянуть пару новых нитей на следующий месяц.`;
+        }
+        return `В **3D-мозге** сейчас **${plannedNodes.length}** неактивированных подзвёзд («белых пятен»):\n\n` +
+          sample.map(n => `- **${n.title}** — доля «${getSphere(n.sphereId).name}»`).join('\n') +
+          `\n\nОткрой нужную главную звезду в 3D-мозге, нажми на кольцо подзвезды после выполнения — и по нити пройдёт синаптический импульс.`;
+      }
+
+      if (q.includes('отношен') || q.includes('девушк') || q.includes('семь')) {
+        const relActs = state.actions.filter(a => a.sphereId === 'relations' && !a.done);
+        const relNodes = plannedNodes.filter(n => n.sphereId === 'relations');
+        return `**Фокус на «Отношения»** (сегодня кольцо закрыто на **${getSphereProgress('relations').pct}%**):\n\n` +
+          `- **Быстрый шаг сегодня:** ${relActs[0] ? `**${relActs[0].title}** (+${relActs[0].weight})` : 'написать тёплое сообщение или устроить вечер без экранов'}.\n` +
+          `- **Подзвезда в 3D-мозге:** ${relNodes[0] ? `**«${relNodes[0].title}»**` : 'свидание вдвоём на этой неделе'}.\n` +
+          `- **Совет:** 15 минут живого разговора по душам без телефонов дают больший вклад в счастье, чем редкие крупные жесты.`;
+      }
+
+      return `**Сводка по твоему LIFE ATLAS:**\n\n` +
+        `- **Кольца сегодня:** ${SPHERES.map(s => `${s.name} ${getSphereProgress(s.id).pct}%`).join(' · ')}.\n` +
+        `- **Главный приоритет сейчас:** **${coreStats[0].sp.name}** (${coreStats[0].pct}%)${unclosedToday[0] ? ` — начни с шага «${unclosedToday[0].title}»` : ''}.\n` +
+        `- **3D-мозг:** освоенных нейронов ${state.nodes.filter(n => !n.isHub && n.status === 'mastered').length}, в планах — ${plannedNodes.length}${plannedNodes[0] ? ` (ближайший: «${plannedNodes[0].title}»)` : ''}.`;
+    }
+
+    async function askGemini(question) {
+      if (!personalGeminiKey) {
+        return buildLocalAdvisorReply(question);
+      }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(personalGeminiKey)}`;
+      const payload = {
+        contents: [{ parts: [{ text: `${buildAdvisorContext()}\n\nВОПРОС: ${question}` }] }],
+        systemInstruction: { parts: [{ text: "Ты — лаконичный, дружелюбный личный советник в приложении LIFE ATLAS. Отвечай по-русски, конкретно, до 130 слов, опираясь на данные пользователя." }] }
+      };
+
+      const delays = [1000, 2000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return txt;
+          throw new Error('Empty');
+        } catch (err) {
+          if (i < delays.length) await new Promise(r => setTimeout(r, delays[i]));
+          else return buildLocalAdvisorReply(question) + `\n\n_(Резервный локальный разбор: проверь ключ Gemini AI в настройках)_`;
+        }
+      }
+      return buildLocalAdvisorReply(question);
+    }
+
+    // Personal Gemini API Key Modal Handlers
+    document.getElementById('openAiKeyModalBtn').addEventListener('click', () => {
+      document.getElementById('aiKeyInput').value = personalGeminiKey;
+      document.getElementById('aiKeyModal').classList.remove('hidden');
+    });
+    document.getElementById('closeAiKeyModal').addEventListener('click', () => document.getElementById('aiKeyModal').classList.add('hidden'));
+    document.getElementById('cancelAiKeyBtn').addEventListener('click', () => document.getElementById('aiKeyModal').classList.add('hidden'));
+    document.getElementById('aiKeyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      personalGeminiKey = document.getElementById('aiKeyInput').value.trim();
+      localStorage.setItem(GEMINI_KEY_STORAGE, personalGeminiKey);
+      if (tg && tg.CloudStorage) {
+        try { tg.CloudStorage.setItem(GEMINI_KEY_STORAGE, personalGeminiKey); } catch (err) {}
+      }
+      document.getElementById('aiKeyModal').classList.add('hidden');
+      updateAdvisorEngineBadge();
+      triggerHaptic('success');
+      showToast(personalGeminiKey ? 'Персональный ключ Gemini сохранён' : 'Включён локальный анализ', 'Хранится только в твоём облаке', '#10B981');
+    });
+    document.getElementById('clearAiKeyBtn').addEventListener('click', () => {
+      personalGeminiKey = '';
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      if (tg && tg.CloudStorage) {
+        try { tg.CloudStorage.removeItem(GEMINI_KEY_STORAGE); } catch (err) {}
+      }
+      document.getElementById('aiKeyInput').value = '';
+      document.getElementById('aiKeyModal').classList.add('hidden');
+      updateAdvisorEngineBadge();
+      showToast('Ключ удалён', 'Советник переключён на локальный анализ', '#64748B');
+    });
+// ... existing code ...
+    // =========================================================================
+    // 9. INIT ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (currentView === 'brain') resizeBrainCanvas();
+    });
+
+    window.onload = function () {
+      initTelegramWebApp();
+      if (state.theme === 'dark') {
+        brainTheme = 'dark';
+        document.body.classList.add('app-dark');
+        const b1 = document.getElementById('globalThemeToggleBtn');
+        const b2 = document.getElementById('mobGlobalThemeBtn');
+        if (b1) b1.textContent = '☾';
+        if (b2) b2.textContent = '☾';
+      }
+      syncTelegramThemeColors(state.theme === 'dark');
+      switchView('home');
+      requestAnimationFrame(renderBrainFrame);
+      hydrateFromTelegramCloud(() => {
+        if (state.theme === 'dark') document.body.classList.add('app-dark');
+        else document.body.classList.remove('app-dark');
+        syncTelegramThemeColors(state.theme === 'dark');
+        switchView(currentView);
+      });
+    };
+  </script>
+</body>
+</html>```
