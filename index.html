@@ -493,19 +493,19 @@
     }
 
     .rings-pct {
-      font-size: 34px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1;
+      line-height: 1.05;
     }
 
     .rings-caption {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 8px;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .ring-progress {
@@ -702,6 +702,36 @@
       border-radius: 20px;
       padding: 14px;
       width: 245px;
+      transition: padding 0.2s ease, border-radius 0.2s ease;
+    }
+
+    .atlas-legend-hud.collapsed {
+      width: auto;
+      padding: 8px 12px;
+      border-radius: 9999px;
+    }
+
+    .atlas-legend-hud.collapsed #atlasLegendBody {
+      display: none;
+    }
+
+    .atlas-legend-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .atlas-legend-chevron {
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .atlas-legend-hud.collapsed .atlas-legend-chevron {
+      transform: rotate(-90deg);
     }
 
     .atlas-top-controls {
@@ -1156,15 +1186,20 @@
     <canvas id="atlasCanvas"></canvas>
 
     <!-- Left HUD: Доли Атласа -->
-    <div class="glass-panel atlas-legend-hud">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+    <div id="atlasLegendHud" class="glass-panel atlas-legend-hud">
+      <button id="toggleAtlasLegendBtn" class="atlas-legend-toggle" title="Свернуть или развернуть доли">
         <span class="mono" style="font-size:10px; font-weight:700; letter-spacing:0.08em; color:var(--muted);">ДОЛИ АТЛАСА</span>
-        <span id="atlasStatsCounter" class="mono" style="font-size:10px; color:var(--muted);">0/0</span>
-      </div>
-      <div id="atlasLobeLegend" style="display:flex; flex-direction:column; gap:2px;"></div>
-      <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
-        <button id="resetAtlasCameraBtn" class="mono" style="font-size:10px; color:var(--muted);">↺ Весь Атлас</button>
-        <button id="atlasAddNodeTopBtn" class="mono" style="font-size:10px; font-weight:700; color:#007AFF;">+ Нить</button>
+        <span style="display:flex; align-items:center; gap:6px;">
+          <span id="atlasStatsCounter" class="mono" style="font-size:10px; color:var(--muted);">0/0</span>
+          <span class="atlas-legend-chevron">▾</span>
+        </span>
+      </button>
+      <div id="atlasLegendBody" style="margin-top:8px;">
+        <div id="atlasLobeLegend" style="display:flex; flex-direction:column; gap:2px;"></div>
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+          <button id="resetAtlasCameraBtn" class="mono" style="font-size:10px; color:var(--muted);">↺ Весь Атлас</button>
+          <button id="atlasAddNodeTopBtn" class="mono" style="font-size:10px; font-weight:700; color:#007AFF;">+ Нить</button>
+        </div>
       </div>
     </div>
 
@@ -1837,8 +1872,8 @@
 
       // 3 Concentric Fitness Rings SVG
       const coreSpheres = SPHERES.filter(s => s.core);
-      const radii = [98, 74, 50];
-      const strokeW = 19;
+      const radii = [100, 79, 58];
+      const strokeW = 16;
       let svgHtml = '';
 
       coreSpheres.forEach((sp, idx) => {
@@ -2072,6 +2107,38 @@
       return dots;
     })();
 
+    // Subtle micro-synapses between nearby brain dust particles
+    const brainDustLinks = (() => {
+      const links = [];
+      const maxLinks = 120;
+      const step = 9;
+      for (let i = 0; i < brainSilhouetteDots.length && links.length < maxLinks; i += step) {
+        const a = brainSilhouetteDots[i];
+        let bestIdx = -1;
+        let bestDist = 38;
+        for (let j = i + 1; j < Math.min(brainSilhouetteDots.length, i + 180); j++) {
+          const b = brainSilhouetteDots[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+          if (d > 14 && d < bestDist) {
+            bestDist = d;
+            bestIdx = j;
+          }
+        }
+        if (bestIdx !== -1) {
+          links.push({ a: i, b: bestIdx });
+        }
+      }
+      return links;
+    })();
+
+    // Subtle ambient light ripples traveling through the dust micro-synapses
+    const dustPulses = Array.from({ length: 16 }, (_, i) => ({
+      linkIdx: Math.floor((i / 16) * Math.max(1, brainDustLinks.length)),
+      t: (i * 0.37) % 1,
+      speed: 0.0045 + (i % 4) * 0.0018,
+      dir: i % 2 === 0 ? 1 : -1
+    }));
+
     // Synaptic comet pulses traveling along filaments
     const synapticPulses = [];
 
@@ -2138,12 +2205,12 @@
       if (!legend) return;
       legend.innerHTML = SPHERES.map(sp => {
         const count = state.atlasNodes.filter(n => !n.isHub && n.sphereId === sp.id).length;
-        const active = focusedSphereId === sp.id;
+        const isFocused = focusedSphereId === sp.id;
         return `
-          <button data-focus-lobe="${sp.id}" class="lobe-row-btn" style="${active ? 'background:var(--bg-elevated); font-weight:700;' : ''}">
-            <span style="display:flex; align-items:center; gap:7px; min-width:0;">
+          <button data-focus-lobe="${sp.id}" class="lobe-row-btn" style="${isFocused ? 'background:var(--bg-elevated);' : ''}">
+            <span style="display:flex; align-items:center; gap:8px; min-width:0;">
               <span class="sphere-dot" style="width:8px; height:8px; background:${sp.color};"></span>
-              <span style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sp.name}</span>
+              <span style="font-size:12px; font-weight:${isFocused ? '700' : '600'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sp.name}</span>
             </span>
             <span class="mono" style="font-size:10px; color:var(--muted);">${count}</span>
           </button>
@@ -2155,11 +2222,9 @@
       focusedSphereId = sphereId;
       const hub = state.atlasNodes.find(n => n.isHub && n.sphereId === sphereId);
       if (hub) {
-        targetRotY = -Math.atan2(hub.x, hub.z + 180) * 0.85;
-        targetRotX = Math.max(-0.6, Math.min(0.75, hub.y * 0.0055 + 0.14));
+        targetRotY = -Math.atan2(hub.x, hub.z || 1) * 0.65;
+        targetRotX = Math.max(-0.85, Math.min(0.85, (hub.y / 140) * 0.7));
         targetZoom = 1.48;
-        selectedAtlasNodeId = hub.id;
-        expandedSubStarId = null;
         openAtlasInspector(hub.id);
       }
       renderAtlasLegend();
@@ -2167,54 +2232,150 @@
 
     function resetAtlasCamera() {
       focusedSphereId = null;
+      selectedAtlasNodeId = null;
       targetRotX = 0.24;
       targetRotY = -0.36;
       targetZoom = 1.0;
+      const insp = document.getElementById('atlasInspector');
+      if (insp) insp.classList.add('hidden');
       renderAtlasLegend();
     }
 
+    function drawAtlasAxisGizmo(ctx, w, h, isDark) {
+      const gx = w - 52;
+      const gy = h - (window.innerWidth <= 768 ? 96 : 52);
+      const len = 24;
+      const axes = [
+        { x: 0, y: 1, z: 0, label: 'S' },
+        { x: 1, y: 0, z: 0, label: 'L' },
+        { x: 0, y: 0, z: 1, label: 'A' }
+      ];
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(200, 210, 228, 0.25)' : 'rgba(15, 23, 42, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 13, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = '600 9px "JetBrains Mono", monospace';
+      axes.forEach(ax => {
+        const cosY = Math.cos(camRotY);
+        const sinY = Math.sin(camRotY);
+        const x1 = ax.x * cosY - ax.z * sinY;
+        const z1 = ax.z * cosY + ax.x * sinY;
+        const cosX = Math.cos(camRotX);
+        const sinX = Math.sin(camRotX);
+        const y2 = ax.y * cosX - z1 * sinX;
+
+        const ex = gx + x1 * len;
+        const ey = gy - y2 * len;
+        ctx.strokeStyle = isDark ? 'rgba(200, 210, 228, 0.55)' : 'rgba(15, 23, 42, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? 'rgba(200, 210, 228, 0.75)' : 'rgba(15, 23, 42, 0.72)';
+        ctx.fillText(ax.label, ex + (x1 >= 0 ? 3 : -8), ey + (y2 >= 0 ? -2 : 8));
+      });
+      ctx.restore();
+    }
+
     function renderAtlasFrame() {
-      if (activeTab === 'atlas' && atlasCanvas.width > 0) {
-        // Smooth camera interpolation (zero auto-spin)
+      if (activeTab === 'atlas') {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = atlasCanvas.width / dpr;
+        const h = atlasCanvas.height / dpr;
+        if (w < 10 || h < 10) {
+          resizeAtlasCanvas();
+        }
+
+        // Smooth camera interpolation
         camRotX += (targetRotX - camRotX) * 0.1;
         camRotY += (targetRotY - camRotY) * 0.1;
         camZoom += (targetZoom - camZoom) * 0.1;
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = atlasCanvas.width / dpr;
-        const h = atlasCanvas.height / dpr;
+        const isDark = state.theme === 'dark';
         const cx = w * 0.5;
         const cy = h * 0.52;
-        const scale = (Math.min(w, h) / 310) * camZoom;
-        const isDark = state.theme === 'dark';
+        const baseScale = Math.min(w, h) / 360;
+        const scale = baseScale * camZoom;
 
         atlasCtx.save();
-        atlasCtx.scale(dpr, dpr);
-        atlasCtx.clearRect(0, 0, w, h);
-
-        // Subtle radial ambient glow
-        const bgGrad = atlasCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
-        if (isDark) {
-          bgGrad.addColorStop(0, 'rgba(34, 42, 58, 0.36)');
-          bgGrad.addColorStop(1, 'rgba(14, 16, 19, 0)');
-        } else {
-          bgGrad.addColorStop(0, 'rgba(219, 230, 248, 0.45)');
-          bgGrad.addColorStop(1, 'rgba(246, 248, 252, 0)');
-        }
-        atlasCtx.fillStyle = bgGrad;
+        atlasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        atlasCtx.fillStyle = isDark ? '#0E1013' : '#F6F8FC';
         atlasCtx.fillRect(0, 0, w, h);
 
-        // 1. Draw anatomical brain silhouette micro-dots
+        // 1. Draw anatomical brain silhouette micro-dots (darker & sharper in light mode)
+        const dustProj = new Array(brainSilhouetteDots.length);
         for (let i = 0; i < brainSilhouetteDots.length; i++) {
           const d = brainSilhouetteDots[i];
           const p = project3D(d.x, d.y, d.z, cx, cy, scale);
+          dustProj[i] = p;
           if (p.persp <= 0) continue;
           atlasCtx.fillStyle = isDark
             ? `rgba(210, 220, 238, ${d.alpha})`
-            : `rgba(100, 116, 139, ${d.alpha * 0.85})`;
+            : `rgba(15, 23, 42, ${Math.min(0.68, d.alpha * 1.95)})`;
           atlasCtx.beginPath();
-          atlasCtx.arc(p.sx, p.sy, d.size * p.persp, 0, Math.PI * 2);
+          atlasCtx.arc(p.sx, p.sy, d.size * (isDark ? 1 : 1.12) * p.persp, 0, Math.PI * 2);
           atlasCtx.fill();
+        }
+
+        // 1b. Barely-visible micro-synapses inside the brain dust
+        atlasCtx.save();
+        atlasCtx.lineWidth = 0.55;
+        atlasCtx.strokeStyle = isDark ? 'rgba(186, 202, 228, 0.08)' : 'rgba(15, 23, 42, 0.11)';
+        atlasCtx.beginPath();
+        for (let i = 0; i < brainDustLinks.length; i++) {
+          const ln = brainDustLinks[i];
+          const pa = dustProj[ln.a];
+          const pb = dustProj[ln.b];
+          if (!pa || !pb || pa.persp <= 0 || pb.persp <= 0) continue;
+          atlasCtx.moveTo(pa.sx, pa.sy);
+          atlasCtx.lineTo(pb.sx, pb.sy);
+        }
+        atlasCtx.stroke();
+        atlasCtx.restore();
+
+        // 1c. Subtle ambient light pulses gliding inside the dust
+        for (let i = 0; i < dustPulses.length; i++) {
+          const dp = dustPulses[i];
+          dp.t += dp.speed;
+          if (dp.t >= 1) {
+            dp.t = 0;
+            dp.linkIdx = Math.floor(Math.random() * brainDustLinks.length);
+            dp.dir = Math.random() > 0.5 ? 1 : -1;
+          }
+          const ln = brainDustLinks[dp.linkIdx];
+          if (!ln) continue;
+          const pa = dustProj[dp.dir === 1 ? ln.a : ln.b];
+          const pb = dustProj[dp.dir === 1 ? ln.b : ln.a];
+          if (!pa || !pb || pa.persp <= 0 || pb.persp <= 0) continue;
+
+          const tailT = Math.max(0, dp.t - 0.16);
+          const x1 = pa.sx + (pb.sx - pa.sx) * tailT;
+          const y1 = pa.sy + (pb.sy - pa.sy) * tailT;
+          const x2 = pa.sx + (pb.sx - pa.sx) * dp.t;
+          const y2 = pa.sy + (pb.sy - pa.sy) * dp.t;
+          const fade = Math.sin(dp.t * Math.PI);
+
+          atlasCtx.save();
+          atlasCtx.strokeStyle = isDark
+            ? `rgba(226, 238, 255, ${0.26 * fade})`
+            : `rgba(30, 58, 138, ${0.24 * fade})`;
+          atlasCtx.lineWidth = 0.85;
+          atlasCtx.beginPath();
+          atlasCtx.moveTo(x1, y1);
+          atlasCtx.lineTo(x2, y2);
+          atlasCtx.stroke();
+
+          atlasCtx.fillStyle = isDark
+            ? `rgba(240, 248, 255, ${0.42 * fade})`
+            : `rgba(15, 23, 42, ${0.42 * fade})`;
+          atlasCtx.beginPath();
+          atlasCtx.arc(x2, y2, 1.1 * Math.min(1.2, pa.persp), 0, Math.PI * 2);
+          atlasCtx.fill();
+          atlasCtx.restore();
         }
 
         // Project all atlas nodes
@@ -2242,14 +2403,14 @@
           atlasCtx.moveTo(p1.sx, p1.sy);
           atlasCtx.quadraticCurveTo(midX, midY, p2.sx, p2.sy);
           atlasCtx.strokeStyle = sp.color;
-          atlasCtx.globalAlpha = dimmed ? 0.12 : (node.mastered ? 0.52 : 0.28);
-          atlasCtx.lineWidth = node.mastered ? 1.4 : 1.0;
+          atlasCtx.globalAlpha = dimmed ? 0.14 : (node.mastered ? (isDark ? 0.52 : 0.68) : (isDark ? 0.28 : 0.44));
+          atlasCtx.lineWidth = node.mastered ? 1.4 : 1.05;
           if (!node.mastered) atlasCtx.setLineDash([4, 4]);
           atlasCtx.stroke();
           atlasCtx.restore();
         });
 
-        // 3. Draw synaptic comet pulses along filaments
+        // 3. Draw fine synaptic comet droplets along filaments
         for (let i = synapticPulses.length - 1; i >= 0; i--) {
           const pulse = synapticPulses[i];
           pulse.t += pulse.speed;
@@ -2264,18 +2425,18 @@
           const midX = (p1.sx + p2.sx) * 0.5 + (p2.sy - p1.sy) * 0.14;
           const midY = (p1.sy + p2.sy) * 0.5 - (p2.sx - p1.sx) * 0.14;
 
-          // Draw trailing comet tail
+          // Draw fine tapered comet tail
           for (let s = 0; s < 5; s++) {
-            const tt = Math.max(0, pulse.t - s * 0.035);
+            const tt = Math.max(0, pulse.t - s * 0.026);
             const inv = 1 - tt;
             const px = inv * inv * p1.sx + 2 * inv * tt * midX + tt * tt * p2.sx;
             const py = inv * inv * p1.sy + 2 * inv * tt * midY + tt * tt * p2.sy;
 
             atlasCtx.save();
             atlasCtx.fillStyle = pulse.color;
-            atlasCtx.globalAlpha = (1 - s / 5) * 0.9;
+            atlasCtx.globalAlpha = (1 - s / 5) * 0.82;
             atlasCtx.beginPath();
-            atlasCtx.arc(px, py, (3.2 - s * 0.45), 0, Math.PI * 2);
+            atlasCtx.arc(px, py, Math.max(0.55, (1.7 - s * 0.26) * Math.min(1.2, p1.persp)), 0, Math.PI * 2);
             atlasCtx.fill();
             atlasCtx.restore();
           }
@@ -2298,17 +2459,17 @@
             const grad = atlasCtx.createRadialGradient(sx, sy, 1, sx, sy, haloR);
             grad.addColorStop(0, sp.color);
             grad.addColorStop(1, 'rgba(0,0,0,0)');
-            atlasCtx.globalAlpha = dimmed ? 0.1 : 0.35;
+            atlasCtx.globalAlpha = dimmed ? 0.1 : (isDark ? 0.35 : 0.28);
             atlasCtx.fillStyle = grad;
             atlasCtx.beginPath();
             atlasCtx.arc(sx, sy, haloR, 0, Math.PI * 2);
             atlasCtx.fill();
 
             // Crosshair reticle ring + 4 ticks (Obsidian Lobe style)
-            atlasCtx.globalAlpha = dimmed ? 0.2 : 0.85;
+            atlasCtx.globalAlpha = dimmed ? 0.25 : 0.92;
             const ringR = 11 * persp;
-            atlasCtx.strokeStyle = sp.color;
-            atlasCtx.lineWidth = isSelected ? 1.8 : 1.1;
+            atlasCtx.strokeStyle = isDark ? sp.color : '#1E293B';
+            atlasCtx.lineWidth = isSelected ? 1.8 : 1.15;
             atlasCtx.beginPath();
             atlasCtx.arc(sx, sy, ringR, 0, Math.PI * 2);
             atlasCtx.stroke();
@@ -2326,6 +2487,13 @@
             atlasCtx.beginPath();
             atlasCtx.arc(sx, sy, 3.6 * persp, 0, Math.PI * 2);
             atlasCtx.fill();
+
+            if (!isDark) {
+              atlasCtx.fillStyle = '#0F172A';
+              atlasCtx.beginPath();
+              atlasCtx.arc(sx, sy, 1.3 * persp, 0, Math.PI * 2);
+              atlasCtx.fill();
+            }
           } else if (node.mastered) {
             // Mastered sub-star: luminous point + soft aura
             const auraR = 12 * persp;
@@ -2344,15 +2512,15 @@
             atlasCtx.arc(sx, sy, (isSelected ? 4.2 : 3.0) * persp, 0, Math.PI * 2);
             atlasCtx.fill();
 
-            atlasCtx.fillStyle = '#FFFFFF';
+            atlasCtx.fillStyle = isDark ? '#FFFFFF' : '#0F172A';
             atlasCtx.beginPath();
-            atlasCtx.arc(sx, sy, 1.3 * persp, 0, Math.PI * 2);
+            atlasCtx.arc(sx, sy, 1.2 * persp, 0, Math.PI * 2);
             atlasCtx.fill();
           } else {
             // Transparent / unmastered planned star: dashed ring
-            atlasCtx.globalAlpha = dimmed ? 0.2 : 0.85;
-            atlasCtx.strokeStyle = sp.color;
-            atlasCtx.lineWidth = 1.3;
+            atlasCtx.globalAlpha = dimmed ? 0.25 : 0.9;
+            atlasCtx.strokeStyle = isDark ? sp.color : '#1E293B';
+            atlasCtx.lineWidth = isDark ? 1.3 : 1.5;
             atlasCtx.setLineDash([2.5, 2.5]);
             atlasCtx.beginPath();
             atlasCtx.arc(sx, sy, (isSelected ? 4.8 : 3.8) * persp, 0, Math.PI * 2);
@@ -2415,6 +2583,7 @@
           });
         }
 
+        drawAtlasAxisGizmo(atlasCtx, w, h, isDark);
         atlasCtx.restore();
       }
       requestAnimationFrame(renderAtlasFrame);
@@ -3219,6 +3388,11 @@
     });
 
     document.getElementById('resetAtlasCameraBtn').addEventListener('click', resetAtlasCamera);
+    document.getElementById('toggleAtlasLegendBtn').addEventListener('click', () => {
+      const hud = document.getElementById('atlasLegendHud');
+      if (hud) hud.classList.toggle('collapsed');
+      haptic('light');
+    });
     document.getElementById('closeInspectorBtn').addEventListener('click', () => {
       selectedAtlasNodeId = null;
       document.getElementById('atlasInspector').classList.add('hidden');
@@ -3380,17 +3554,43 @@
     document.getElementById('notesSearchInput').addEventListener('input', renderNotes);
 
     // =========================================================================
-    // 11. ATLAS 3D POINTER & WHEEL CONTROLS (INVERTED VERTICAL ROTATION)
+    // 11. ATLAS 3D POINTER, PINCH-TO-ZOOM & WHEEL CONTROLS (INVERTED VERTICAL)
     // =========================================================================
+    const atlasPointers = new Map();
+    let atlasPinchStartDist = 0;
+    let atlasPinchStartZoom = 1.0;
+
     atlasCanvas.addEventListener('pointerdown', e => {
-      isAtlasDragging = true;
-      atlasDragStartX = e.clientX;
-      atlasDragStartY = e.clientY;
-      atlasDragMoved = false;
-      atlasCanvas.setPointerCapture(e.pointerId);
+      atlasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { atlasCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+      if (atlasPointers.size === 1) {
+        isAtlasDragging = true;
+        atlasDragStartX = e.clientX;
+        atlasDragStartY = e.clientY;
+        atlasDragMoved = false;
+      } else if (atlasPointers.size === 2) {
+        isAtlasDragging = false;
+        atlasDragMoved = true;
+        const pts = Array.from(atlasPointers.values());
+        atlasPinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        atlasPinchStartZoom = targetZoom;
+      }
     });
 
     atlasCanvas.addEventListener('pointermove', e => {
+      if (!atlasPointers.has(e.pointerId)) return;
+      atlasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (atlasPointers.size === 2) {
+        const pts = Array.from(atlasPointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (atlasPinchStartDist > 8) {
+          targetZoom = Math.max(0.5, Math.min(2.6, atlasPinchStartZoom * (dist / atlasPinchStartDist)));
+        }
+        return;
+      }
+
       if (!isAtlasDragging) return;
       const dx = e.clientX - atlasDragStartX;
       const dy = e.clientY - atlasDragStartY;
@@ -3404,11 +3604,22 @@
       atlasDragStartY = e.clientY;
     });
 
-    atlasCanvas.addEventListener('pointerup', e => {
-      isAtlasDragging = false;
+    function handleAtlasPointerEnd(e, isCancel = false) {
+      const wasSingleTap = !isCancel && atlasPointers.size === 1 && !atlasDragMoved;
+      atlasPointers.delete(e.pointerId);
       try { atlasCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
 
-      if (!atlasDragMoved) {
+      if (atlasPointers.size === 1) {
+        const remaining = Array.from(atlasPointers.values())[0];
+        isAtlasDragging = true;
+        atlasDragStartX = remaining.x;
+        atlasDragStartY = remaining.y;
+        atlasDragMoved = true;
+      } else if (atlasPointers.size === 0) {
+        isAtlasDragging = false;
+      }
+
+      if (wasSingleTap) {
         const rect = atlasCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
@@ -3430,7 +3641,13 @@
           }
         }
       }
-    });
+    }
+
+    atlasCanvas.addEventListener('pointerup', e => handleAtlasPointerEnd(e, false));
+    atlasCanvas.addEventListener('pointercancel', e => handleAtlasPointerEnd(e, true));
+    atlasCanvas.addEventListener('touchmove', e => {
+      if (e.touches.length >= 2) e.preventDefault();
+    }, { passive: false });
 
     atlasCanvas.addEventListener('wheel', e => {
       e.preventDefault();
@@ -3438,16 +3655,37 @@
     }, { passive: false });
 
     // =========================================================================
-    // 12. MINDMAP DRAG, PAN, ZOOM & INTERNAL CARD SCROLL
+    // 12. MINDMAP DRAG, PAN, PINCH-TO-ZOOM & INTERNAL CARD SCROLL
     // =========================================================================
     const mmViewport = document.getElementById('mindmapViewport');
     let draggingCard = null;
     let cardDragOffsetX = 0;
     let cardDragOffsetY = 0;
+    const mmPointers = new Map();
+    let mmPinchStartDist = 0;
+    let mmPinchStartZoom = 1.0;
+    let mmPinchWorldX = 0;
+    let mmPinchWorldY = 0;
 
     mmViewport.addEventListener('pointerdown', e => {
-      // Allow native scrolling inside card body
-      if (e.target.closest('[data-mm-scroll="true"]')) return;
+      const inScroll = Boolean(e.target.closest('[data-mm-scroll="true"]'));
+      mmPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, inScroll });
+
+      if (mmPointers.size === 2) {
+        draggingCard = null;
+        isMmPanning = false;
+        const pts = Array.from(mmPointers.values());
+        mmPinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        mmPinchStartZoom = mmZoom;
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        mmPinchWorldX = (midX - mmPanX) / mmZoom;
+        mmPinchWorldY = (midY - mmPanY) / mmZoom;
+        return;
+      }
+
+      // Allow native single-finger scrolling inside card body
+      if (inScroll) return;
 
       const portEl = e.target.closest('[data-mm-port]');
       if (portEl) {
@@ -3466,7 +3704,7 @@
           draggingCard = card;
           cardDragOffsetX = (e.clientX - mmPanX) / mmZoom - card.x;
           cardDragOffsetY = (e.clientY - mmPanY) / mmZoom - card.y;
-          mmViewport.setPointerCapture(e.pointerId);
+          try { mmViewport.setPointerCapture(e.pointerId); } catch (err) {}
         }
         return;
       }
@@ -3475,11 +3713,30 @@
         isMmPanning = true;
         mmPanStartX = e.clientX - mmPanX;
         mmPanStartY = e.clientY - mmPanY;
-        mmViewport.setPointerCapture(e.pointerId);
+        try { mmViewport.setPointerCapture(e.pointerId); } catch (err) {}
       }
     });
 
     mmViewport.addEventListener('pointermove', e => {
+      if (mmPointers.has(e.pointerId)) {
+        const prev = mmPointers.get(e.pointerId);
+        mmPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, inScroll: prev.inScroll });
+      }
+
+      if (mmPointers.size === 2) {
+        const pts = Array.from(mmPointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        if (mmPinchStartDist > 8) {
+          mmZoom = Math.max(0.3, Math.min(1.8, mmPinchStartZoom * (dist / mmPinchStartDist)));
+          mmPanX = midX - mmPinchWorldX * mmZoom;
+          mmPanY = midY - mmPinchWorldY * mmZoom;
+          updateMindmapTransform();
+        }
+        return;
+      }
+
       if (draggingCard) {
         draggingCard.x = Math.round((e.clientX - mmPanX) / mmZoom - cardDragOffsetX);
         draggingCard.y = Math.round((e.clientY - mmPanY) / mmZoom - cardDragOffsetY);
@@ -3493,14 +3750,30 @@
       }
     });
 
-    mmViewport.addEventListener('pointerup', e => {
+    function handleMmPointerEnd(e) {
+      mmPointers.delete(e.pointerId);
       if (draggingCard) {
         draggingCard = null;
         saveState();
       }
-      isMmPanning = false;
+      if (mmPointers.size === 1) {
+        const remaining = Array.from(mmPointers.values())[0];
+        if (!remaining.inScroll) {
+          isMmPanning = true;
+          mmPanStartX = remaining.x - mmPanX;
+          mmPanStartY = remaining.y - mmPanY;
+        }
+      } else {
+        isMmPanning = false;
+      }
       try { mmViewport.releasePointerCapture(e.pointerId); } catch (err) {}
-    });
+    }
+
+    mmViewport.addEventListener('pointerup', handleMmPointerEnd);
+    mmViewport.addEventListener('pointercancel', handleMmPointerEnd);
+    mmViewport.addEventListener('touchmove', e => {
+      if (e.touches.length >= 2) e.preventDefault();
+    }, { passive: false });
 
     mmViewport.addEventListener('wheel', e => {
       // Do not zoom canvas if scrolling inside a card with overflow
@@ -3561,6 +3834,12 @@
     window.onload = function () {
       loadStateFromLocal();
       populateSphereSelects();
+
+      // Collapse Atlas lobes panel by default on mobile so the brain is unobstructed
+      if (window.innerWidth <= 768) {
+        const hud = document.getElementById('atlasLegendHud');
+        if (hud) hud.classList.add('collapsed');
+      }
 
       if (tg) {
         try {
