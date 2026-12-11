@@ -243,8 +243,6 @@ body.light .seg-thumb { background: #fff; }
   border-top: 0.5px solid var(--sep);
 }
 @media (min-width: 700px) { .tabbar { padding-left: calc((100% - 560px) / 2); padding-right: calc((100% - 560px) / 2); } }
-.hero-center.compact .hero-pct { font-size: 26px; }
-.hero-center.compact .hero-sub { font-size: 9px; }
 .tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: var(--label3); font-size: 10px; font-weight: 600; letter-spacing: 0.01em;
@@ -572,6 +570,88 @@ body.light .cv-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
 @media (min-width: 700px) {
   .hero-rings { width: 280px; height: 280px; }
 }
+
+/* ---------- v2.1: canvas pages, resize, arrow mode ---------- */
+.board-btn { display: flex; align-items: center; gap: 6px; max-width: 64vw; text-align: left; color: var(--label); }
+.board-btn .large-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board-chev { color: var(--label2); flex-shrink: 0; margin-top: 6px; transition: transform 0.2s ease; }
+.board-btn:active .board-chev { transform: translateY(2px); }
+#cvStage { transition: opacity 0.14s ease; }
+.cv-card { display: flex; flex-direction: column; }
+.cv-card.fixed { overflow: hidden; }
+.cv-card.fixed .cv-body { -webkit-line-clamp: unset; display: block; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.cv-card.fixed .cv-foot { margin-top: auto; padding-top: 8px; }
+.cv-resize {
+  position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; cursor: nwse-resize; touch-action: none;
+  background:
+    linear-gradient(135deg, transparent 52%, var(--label3) 52%, var(--label3) 58%, transparent 58%, transparent 68%, var(--label3) 68%, var(--label3) 74%, transparent 74%);
+  border-bottom-right-radius: 16px; opacity: 0.7; transition: opacity 0.15s ease;
+}
+.cv-card:hover .cv-resize, .cv-card.resizing .cv-resize { opacity: 1; }
+.cv-card.resizing { box-shadow: 0 0 0 2px var(--tint), 0 10px 30px rgba(0, 0, 0, 0.4); transition: none; }
+.cv-card.appear { animation: cardAppear 0.6s var(--spring); }
+@keyframes cardAppear { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+/* Arrow mode: crosshair cursor, cards light up as targets, rubber-band arrow follows the pointer */
+.cv-viewport.connecting { cursor: crosshair; }
+.cv-viewport.connecting .cv-card { cursor: copy; }
+.cv-viewport.connecting .cv-resize { display: none; }
+.cv-viewport.connecting .cv-card:not(.source)::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 20px; border: 2px dashed color-mix(in srgb, var(--tint) 55%, transparent);
+  pointer-events: none; transition: border-color 0.15s ease, inset 0.15s ease;
+}
+.cv-viewport.connecting .cv-card:not(.source):hover::after { border-style: solid; border-color: var(--tint); inset: -7px; }
+.cv-viewport.connecting .cv-card.source { box-shadow: 0 0 0 3px var(--tint), 0 0 28px rgba(10, 132, 255, 0.55); }
+.cv-live { animation: dashMove 0.6s linear infinite; }
+@keyframes dashMove { to { stroke-dashoffset: -13; } }
+.hint-pill { display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(10, 132, 255, 0.35); }
+/* Tappable rings + auto-fitting center text */
+.hero-rings { cursor: pointer; transition: transform 0.25s var(--spring); -webkit-touch-callout: none; }
+.hero-rings.pressing { transform: scale(0.965); }
+.hero-center .hero-pct { font-size: var(--pct-size, 34px); transition: font-size 0.35s var(--ease); }
+.hero-center .hero-sub { font-size: var(--sub-size, 12px); transition: font-size 0.35s var(--ease); max-width: 80%; text-align: center; line-height: 1.15; }
+.hero-center.no-sub .hero-sub { display: none; }
+
+/* ---------- v2.1: brain panel, gizmo ---------- */
+.sheet.half { height: min(56vh, 560px); }
+.sheet.half .sheet-head { height: 40px; }
+.sheet-wrap.nonmodal { pointer-events: none; }
+.sheet-wrap.nonmodal .sheet { pointer-events: auto; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5); }
+.sheet-wrap.nonmodal .sheet-backdrop { display: none; }
+.sheet-left { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; text-align: left; }
+.bp-chips { margin-bottom: 12px; }
+.bp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.bp-hub { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.bp-title { font-size: 20px; font-weight: 800; }
+.bp-grow { height: 36px; padding: 0 14px; font-size: 15px; background: var(--fill2); }
+body:not(.light) .sheet .bp-grow { background: var(--bg4); }
+.bp-tree { padding: 4px 0; }
+.bp-row { position: relative; display: flex; align-items: center; padding-left: calc(6px + var(--d) * 18px); min-height: 48px; }
+.bp-row + .bp-row::before { content: ""; position: absolute; top: 0; right: 0; left: calc(46px + var(--d) * 18px); height: 0.5px; background: var(--sep); }
+.bp-row::after { content: ""; position: absolute; left: calc(-6px + var(--d) * 18px); top: 0; bottom: 0; width: 1px; background: var(--sep); opacity: calc(var(--d) * 1); }
+.bp-caret { width: 30px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--label3); flex-shrink: 0; transition: transform 0.25s var(--ease); }
+.bp-caret.open { transform: rotate(90deg); color: var(--label2); }
+.bp-caret-sp { width: 30px; flex-shrink: 0; }
+.bp-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 0; text-align: left; border-radius: 10px; }
+.bp-main:active { background: var(--fill2); }
+.bp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bp-name { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bp-desc { font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.bp-badge { color: #FF9F0A; flex-shrink: 0; display: flex; }
+.bp-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.8px solid var(--c); flex-shrink: 0; display: inline-block; }
+.bp-dot.lit { background: var(--c); box-shadow: 0 0 8px var(--c); }
+.bp-note-card { display: block; width: 100%; text-align: left; padding: 14px 16px; }
+.bp-note-title { font-size: 16px; font-weight: 700; }
+.bp-note-body { font-size: 14px; color: var(--label2); margin-top: 4px; line-height: 1.4; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.gizmo {
+  position: absolute; right: 14px; top: calc(var(--safe-top) + 168px); z-index: 11;
+  width: 78px; height: 78px; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 70%);
+  border: 0.5px solid var(--sep);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: transform 0.2s var(--spring);
+}
+.gizmo:active { transform: scale(0.92); }
+body.light .gizmo { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.5) 70%); }
   </style>
 </head>
 <body>
@@ -624,6 +704,7 @@ body.light .cv-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
         </div>
         <div class="overlay-chips"><div class="chips" id="brain-filters"></div></div>
       </div>
+      <canvas id="brainGizmo" class="gizmo" title="Ориентация: красная — право, зелёная — верх, синяя — лоб. Нажми, чтобы вернуть вид" aria-label="Ориентация мозга, нажми для сброса"></canvas>
       <div class="brain-hint" id="brain-hint">Крути · щипок — глубже · тап — открыть</div>
       <button class="fab" data-act="brain-add" aria-label="Новый нейрон"><span data-icon="plus" data-size="26"></span></button>
     </section>
@@ -638,6 +719,9 @@ body.light .cv-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
                 <path d="M0,0 L10,5 L0,10 z" fill="#8E8E93" />
               </marker>
             </defs>
+              <marker id="cvArrowLive" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M0,0 L12,6 L0,12 z" fill="#0A84FF" />
+              </marker>
             <g id="cvEdgesG"></g>
           </svg>
           <div id="cvCards"></div>
@@ -645,8 +729,8 @@ body.light .cv-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
       </div>
       <div class="overlay-top">
         <div class="overlay-row">
-          <div>
-            <h1 class="large-title">Холст</h1>
+          <div style="min-width:0">
+            <button type="button" class="board-btn" data-act="cv-boards" aria-label="Страницы холста"><h1 class="large-title" id="cv-board-name">Холст</h1><span class="board-chev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
             <div class="overlay-sub" id="cv-stats"></div>
           </div>
           <div class="zoom-pill"><button data-act="cv-zoom-out" aria-label="Уменьшить">−</button><span id="cv-zoom">100%</span><button data-act="cv-zoom-in" aria-label="Увеличить">+</button></div>
@@ -879,6 +963,21 @@ function haptic(type = 'light') {
   } catch (e) {}
 }
 
+// Rich patterns: «grow» = a quick rising ripple ending in a solid thump — «трррр-унь»
+function hapticPattern(name) {
+  const seqs = {
+    grow: [['soft', 0], ['soft', 55], ['light', 105], ['light', 150], ['light', 190], ['medium', 228], ['medium', 262], ['medium', 294], ['rigid', 322], ['rigid', 348], ['heavy', 760], ['success', 860]],
+    pop: [['light', 0], ['medium', 70]]
+  };
+  const seq = seqs[name];
+  if (!seq) return;
+  if (tg && tg.HapticFeedback && isTgAtLeast('6.1')) {
+    seq.forEach(([type, ms]) => setTimeout(() => haptic(type), ms));
+  } else if (navigator.vibrate) {
+    try { navigator.vibrate(name === 'grow' ? [7, 40, 7, 38, 9, 32, 10, 28, 12, 24, 14, 380, 40] : [10, 50, 20]); } catch (e) {}
+  }
+}
+
 // ---------- Toast ----------
 let toastTimer = null;
 function toast(text, color = '#30D158', glyph = '✓') {
@@ -1011,7 +1110,7 @@ document.addEventListener('contextmenu', e => {
 // 1. MODEL: aspects, goals, logs, history, neurons, notes, canvas
 // =====================================================================
 const SCHEMA = 7;
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 
 const PALETTE = {
   red:    { name: 'Красный',    base: '#FA114F', g: ['#E5004A', '#FF5C93'] },
@@ -1083,13 +1182,24 @@ function createState() {
     pause: { from: null, until: null },
     neurons: [],
     notes: [],
-    canvas: { cards: [], edges: [], view: { x: 40, y: 140, z: 1 } },
+    boards: [newBoard('Мой холст')],
+    activeBoard: null,
     lastActiveDay: today(),
     lastBackupAt: 0
   };
 }
 
+function newBoard(name) {
+  return { id: uid('board'), name: String(name || 'Холст').slice(0, 40), cards: [], edges: [], view: { x: 40, y: 160, z: 1 }, createdAt: Date.now(), updatedAt: Date.now() };
+}
+
 let state = createState();
+
+// Active canvas page («Холст»)
+function board() {
+  if (!state.boards || !state.boards.length) state.boards = [newBoard('Мой холст')];
+  return state.boards.find(b => b.id === state.activeBoard) || state.boards[0];
+}
 
 // ---------- Getters ----------
 function activeAspects() {
@@ -1376,7 +1486,7 @@ function deleteNeuron(id) {
   // children move up to the parent — nothing is lost
   state.neurons.forEach(c => { if (c.parentId === n.id) c.parentId = n.parentId; });
   state.notes.forEach(note => { if (note.neuronId === n.id) note.neuronId = null; });
-  state.canvas.cards.forEach(c => { if (c.neuronId === n.id) c.neuronId = null; });
+  state.boards.forEach(b => b.cards.forEach(c => { if (c.neuronId === n.id) c.neuronId = null; }));
   state.neurons = state.neurons.filter(x => x.id !== n.id);
 }
 
@@ -1534,31 +1644,39 @@ function sanitizeV7(p) {
     updatedAt: safeNum(n.updatedAt, Date.now(), 0, 1e14)
   })).filter(n => n.title.trim() || n.body.trim());
 
-  if (isObj(p.canvas)) {
-    s.canvas.cards = safeArr(p.canvas.cards, 5000).map(c => ({
+  const sanitizeBoard = (bd, fallbackName) => {
+    const b = newBoard(safeLabel(bd.name, 40) || fallbackName);
+    b.id = uniq(bd.id, 'board');
+    b.createdAt = safeNum(bd.createdAt, Date.now(), 0, 1e14);
+    b.updatedAt = safeNum(bd.updatedAt, Date.now(), 0, 1e14);
+    b.cards = safeArr(bd.cards, 3000).map(c => ({
       id: uniq(c.id, 'card'),
       x: Math.round(safeNum(c.x, 0, -50000, 50000)),
       y: Math.round(safeNum(c.y, 0, -50000, 50000)),
+      w: Math.round(safeNum(c.w, 220, 140, 1200)),
+      h: c.h === null || c.h === undefined ? null : Math.round(safeNum(c.h, 120, 70, 1200)),
       title: safeStr(c.title, 200),
       body: safeStr(c.body, 5000),
       aspectId: aspRef(c.aspectId),
       color: COLOR_KEYS.includes(c.color) ? c.color : null,
       neuronId: safeRef(c.neuronId)
     }));
-    const cardIds = new Set(s.canvas.cards.map(c => c.id));
-    s.canvas.edges = safeArr(p.canvas.edges, 10000).map(e => ({
-      id: uniq(e.id, 'edge'),
-      from: safeRef(e.from),
-      to: safeRef(e.to),
-      label: safeStr(e.label, 40)
+    const cardIds = new Set(b.cards.map(c => c.id));
+    b.edges = safeArr(bd.edges, 6000).map(e => ({
+      id: uniq(e.id, 'edge'), from: safeRef(e.from), to: safeRef(e.to), label: safeStr(e.label, 40)
     })).filter(e => e.from && e.to && e.from !== e.to && cardIds.has(e.from) && cardIds.has(e.to));
-    if (isObj(p.canvas.view)) {
-      s.canvas.view = {
-        x: safeNum(p.canvas.view.x, 40, -1e6, 1e6),
-        y: safeNum(p.canvas.view.y, 140, -1e6, 1e6),
-        z: safeNum(p.canvas.view.z, 1, 0.2, 2.5)
-      };
+    if (isObj(bd.view)) {
+      b.view = { x: safeNum(bd.view.x, 40, -1e6, 1e6), y: safeNum(bd.view.y, 160, -1e6, 1e6), z: safeNum(bd.view.z, 1, 0.2, 2.5) };
     }
+    return b;
+  };
+  if (Array.isArray(p.boards) && p.boards.length) {
+    s.boards = safeArr(p.boards, 200).map((bd, i) => sanitizeBoard(bd, 'Холст ' + (i + 1)));
+    s.activeBoard = safeRef(p.activeBoard);
+    if (!s.boards.some(b => b.id === s.activeBoard)) s.activeBoard = s.boards[0].id;
+  } else if (isObj(p.canvas)) {
+    s.boards = [sanitizeBoard({ name: 'Мой холст', cards: p.canvas.cards, edges: p.canvas.edges, view: p.canvas.view }, 'Мой холст')];
+    s.activeBoard = s.boards[0].id;
   }
   return repairLinks(s);
 }
@@ -1596,7 +1714,7 @@ function repairLinks(s) {
     const neuronIds = new Set(s.neurons.map(n => n.id));
     s.neurons.forEach(n => { if (n.noteId && !noteIds.has(n.noteId)) n.noteId = null; });
     s.notes.forEach(n => { if (n.neuronId && !neuronIds.has(n.neuronId)) n.neuronId = null; });
-    s.canvas.cards.forEach(c => { if (c.neuronId && !neuronIds.has(c.neuronId)) c.neuronId = null; });
+    s.boards.forEach(b => b.cards.forEach(c => { if (c.neuronId && !neuronIds.has(c.neuronId)) c.neuronId = null; }));
   } finally {
     state = prev;
   }
@@ -1616,9 +1734,9 @@ function migrateV6(p) {
   const t = today();
   const out = {
     schema: SCHEMA, createdAt: Date.now(), updatedAt: safeNum(p.updatedAt, 0, 0, 1e14), onboarded: true,
-    settings: { theme: p.theme === 'light' ? 'light' : 'dark' },
+    settings: { theme: 'dark' },
     aspects: [], goals: [], logs: [], history: {}, neurons: [], notes: [],
-    canvas: { cards: [], edges: [], view: { x: 40, y: 140, z: 1 } },
+    canvas: { cards: [], edges: [], view: { x: 40, y: 160, z: 1 } },
     streak: { days: safeNum(p.streakDays, 0, 0, 1e5), best: safeNum(p.streakDays, 0, 0, 1e5), date: safeDay(p.streakDate), prev: safeDay(p.prevStreakDate) },
     pause: { from: safeDay(p.pauseFrom), until: safeNum(p.pauseUntil, 0, 0, 1e14) || null },
     lastActiveDay: safeDay(p.lastActiveDate) || t
@@ -2027,6 +2145,7 @@ function switchTab(tab) {
     if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
+  if (activeTab === 'brain') sheetStack.filter(s => s.opts.kind === 'brain').forEach(s => closeSheet(s));
   activeTab = tab;
   $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === tab));
   $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -2069,7 +2188,7 @@ const sheetStack = [];
 function openSheet(opts) {
   const layer = $('#sheet-layer');
   const wrap = document.createElement('div');
-  wrap.className = 'sheet-wrap';
+  wrap.className = 'sheet-wrap' + (opts.modal === false ? ' nonmodal' : '');
   const size = opts.size || 'large';
   wrap.innerHTML = `
     <div class="sheet-backdrop"></div>
@@ -2337,7 +2456,7 @@ document.addEventListener('click', e => {
 // =====================================================================
 function createRings(canvas, { size = 250, celebrate = true, minWidth = 10 } = {}) {
   const ctx = canvas.getContext('2d');
-  const st = { items: [], cur: {}, from: {}, to: {}, t0: 0, dur: 1000, raf: 0, sparks: [], size, dpr: 1, lineW: 20, gap: 3 };
+  const st = { items: [], cur: {}, from: {}, to: {}, t0: 0, dur: 1000, raf: 0, sparks: [], size, dpr: 1, lineW: 20, gap: 3, hl: null };
 
   function resize(newSize) {
     if (newSize) st.size = newSize;
@@ -2386,7 +2505,8 @@ function createRings(canvas, { size = 250, celebrate = true, minWidth = 10 } = {
       st.cur[it.key] = v;
     });
     draw();
-    if (t < 1 || st.sparks.length) st.raf = requestAnimationFrame(frame);
+    const hlActive = st.hl && now - st.hl.t0 < 520;
+    if (t < 1 || st.sparks.length || hlActive) st.raf = requestAnimationFrame(frame);
     else st.raf = 0;
   }
 
@@ -2415,7 +2535,23 @@ function createRings(canvas, { size = 250, celebrate = true, minWidth = 10 } = {
     ctx.clearRect(0, 0, size, size);
     const c = size / 2;
     const dark = isDark();
-    st.items.forEach((it, idx) => drawRing(ctx, c, c, radiusOf(idx), lineW, st.cur[it.key] || 0, it, dark));
+    st.items.forEach((it, idx) => {
+      let w = lineW;
+      if (st.hl && st.hl.key === it.key) {
+        const age = (performance.now() - st.hl.t0) / 520;
+        if (age < 1) {
+          const k = Math.sin(Math.min(1, age) * Math.PI);
+          w = lineW * (1 + 0.16 * k);
+          ctx.save();
+          ctx.shadowColor = it.c2;
+          ctx.shadowBlur = 18 * k;
+          drawRing(ctx, c, c, radiusOf(idx), w, st.cur[it.key] || 0, it, dark);
+          ctx.restore();
+          return;
+        }
+      }
+      drawRing(ctx, c, c, radiusOf(idx), w, st.cur[it.key] || 0, it, dark);
+    });
     // sparkles
     for (let i = st.sparks.length - 1; i >= 0; i--) {
       const s = st.sparks[i];
@@ -2430,8 +2566,28 @@ function createRings(canvas, { size = 250, celebrate = true, minWidth = 10 } = {
     ctx.globalAlpha = 1;
   }
 
+  // Which ring is under a point (CSS px inside the canvas)
+  function hitTest(x, y) {
+    const c = st.size / 2;
+    const d = Math.hypot(x - c, y - c);
+    let best = null;
+    st.items.forEach((it, idx) => {
+      const r = radiusOf(idx);
+      if (Math.abs(d - r) <= st.lineW / 2 + st.gap / 2 + 2) best = it.key;
+    });
+    return best;
+  }
+  function highlight(key) {
+    st.hl = { key, t0: performance.now() };
+    if (!st.raf) st.raf = requestAnimationFrame(frame);
+  }
+  // Radius of the empty hole in the middle (for fitting the center text)
+  function innerRadius() {
+    const n = Math.max(1, st.items.length);
+    return radiusOf(n - 1) - st.lineW / 2;
+  }
   resize(size);
-  return { set, resize, draw, get size() { return st.size; } };
+  return { set, resize, draw, hitTest, highlight, innerRadius, get size() { return st.size; } };
 }
 
 const hasConic = (() => {
@@ -2588,9 +2744,9 @@ function renderHero(animate) {
   if (!heroRings) heroRings = createRings($('#heroRings'), { size });
   else if (heroRings.size !== size) heroRings.resize(size);
   heroRings.set(ringItemsFor(list, homeH, today()), animate);
+  fitRingCenter(heroRings, $('#hero-center'));
 
   const bal = Math.round(balance(homeH) * 100);
-  $('#hero-center').classList.toggle('compact', list.length >= 5);
   $('#hero-center').innerHTML = list.length
     ? `<div class="hero-pct num">${bal}%</div><div class="hero-sub">${homeH === 'day' ? 'баланс дня' : 'баланс · ' + H_LABEL[homeH].toLowerCase()}</div>`
     : '';
@@ -2608,6 +2764,36 @@ function renderHero(animate) {
       </button>`;
     }).join('')
     : `<button type="button" class="btn accent block" data-act="manage-aspects" style="grid-column:1/-1">Выбрать аспекты жизни</button>`;
+}
+
+// Center text always fits inside the innermost ring: smaller with more rings, bigger with fewer
+function fitRingCenter(rings, el) {
+  const r = rings.innerRadius();
+  const avail = Math.max(20, r * 2 * 0.8);
+  const pct = clamp(avail * 0.36, 15, 46);
+  const sub = clamp(avail * 0.072, 8, 12);
+  el.style.setProperty('--pct-size', pct.toFixed(1) + 'px');
+  el.style.setProperty('--sub-size', sub.toFixed(1) + 'px');
+  el.classList.toggle('no-sub', avail < 74);
+}
+
+// Rings are tappable: the touched ring lights up, haptic tick, aspect opens
+function bindRingTap(wrap, getRings, onPick) {
+  wrap.addEventListener('pointerdown', () => wrap.classList.add('pressing'));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => wrap.addEventListener(t, () => wrap.classList.remove('pressing')));
+  wrap.addEventListener('click', e => {
+    const rings = getRings();
+    if (!rings) return;
+    const rect = wrap.getBoundingClientRect();
+    const key = rings.hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    if (!key) {
+      haptic('soft');
+      return;
+    }
+    rings.highlight(key);
+    haptic('medium');
+    setTimeout(() => onPick(key), 170);
+  });
 }
 
 function renderHomeBanner() {
@@ -2940,6 +3126,11 @@ function openAspectSheet(aspectId, h = 'day') {
       const item = ringItemsFor([a], hz, today());
       if (prevVal !== null) ring.set([{ ...item[0], value: prevVal }], false);
       ring.set(item, true);
+      fitRingCenter(ring, $('.hero-center', body));
+      const rw = $('.hero-rings', body);
+      rw.addEventListener('pointerdown', () => rw.classList.add('pressing'));
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => rw.addEventListener(t, () => rw.classList.remove('pressing')));
+      rw.addEventListener('click', () => { ring.highlight(a.id); haptic('medium'); });
       prevVal = item[0].value;
 
       $$('[data-asp-h]', body).forEach(b => b.addEventListener('click', () => {
@@ -3183,66 +3374,94 @@ function openAwardsSheet() {
 }
 
 window.addEventListener('resize', debounce(() => { if (activeTab === 'home') renderHero(false); }, 150));
+bindRingTap($('#hero-rings-wrap'), () => heroRings, key => openAspectSheet(key, homeH));
 
 // =====================================================================
-// 6. BRAIN — 3D neural atlas (canvas), neurons with chains of any depth
+// 6. BRAIN — 3D neural atlas: web of threads, smart compaction,
+//    birth animation with haptics, orientation gizmo, aspect panel
 // =====================================================================
 const brainCanvas = $('#brainCanvas');
 const bctx = brainCanvas.getContext('2d');
-const cam = { rx: 0.22, ry: -0.4, zoom: 1, x: 0, y: 0, z: 0, trx: 0.22, try: -0.4, tzoom: 1, tx: 0, ty: 0, tz: 0 };
+const gizmoCanvas = $('#brainGizmo');
+const gctx = gizmoCanvas.getContext('2d');
+const CAM_HOME = { trx: 0.18, try: -0.42, tzoom: 1, tx: 0, ty: 0, tz: 0 };
+const cam = { rx: 0.18, ry: -0.42, zoom: 1, x: 0, y: 0, z: 0, ...CAM_HOME, vrx: 0, vry: 0 };
 let brainFilter = 'all';
 let brainSelected = null;
 let brainProj = [];
+let brainDisp = {};
 let brainDragging = false;
 let brainDirty = true;
 let brainLastTs = 0;
 let brainHintHidden = false;
+let brainVersion = 0;
+let viewCy = 0.56;
+let viewCyT = 0.56;
+let gizmoKey = '';
+const BIRTH_MS = 760;
+const neuronBirths = new Map(); // id -> start time
 
-function brainInvalidate() { brainDirty = true; dustKey = ''; }
+function brainInvalidate() { brainVersion++; brainDirty = true; dustKey = ''; }
 
-// ~1,450 particles shaped like a brain (seeded → identical every launch)
+// ---------- Brain-shaped dust (seeded → identical every launch), 1.25× bigger ----------
+const BRAIN_K = 1.25;
 const dust = (() => {
   const dots = [];
   let seed = 4219;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  for (let i = 0; i < 1200; i++) {
+  for (let i = 0; i < 1500; i++) {
     const hemi = i % 2 === 0 ? -1 : 1;
     const u = rnd() * Math.PI * 2;
     const v = Math.acos(2 * rnd() - 1);
     const shell = 0.72 + 0.28 * Math.pow(rnd(), 0.45);
-    let x = Math.sin(v) * Math.cos(u) * 66 * shell + hemi * 34;
     let y = Math.cos(v) * 78 * shell + 10;
-    const z = Math.sin(v) * Math.sin(u) * 116 * shell;
     if (y < -22) y *= 0.65;
-    dots.push({ x, y, z, s: rnd() > 0.85 ? 1.3 : 0.85, a: 0.12 + rnd() * 0.2 });
+    dots.push({ x: (Math.sin(v) * Math.cos(u) * 66 * shell + hemi * 34) * BRAIN_K, y: y * BRAIN_K, z: Math.sin(v) * Math.sin(u) * 116 * shell * BRAIN_K, s: rnd() > 0.85 ? 1.3 : 0.85, a: 0.12 + rnd() * 0.2 });
   }
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 220; i++) {
     const u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1), r = 0.6 + 0.4 * rnd();
-    dots.push({ x: Math.sin(v) * Math.cos(u) * 44 * r, y: Math.cos(v) * 26 * r - 48, z: Math.sin(v) * Math.sin(u) * 34 * r - 66, s: 0.95, a: 0.16 + rnd() * 0.18 });
+    dots.push({ x: Math.sin(v) * Math.cos(u) * 44 * r * BRAIN_K, y: (Math.cos(v) * 26 * r - 48) * BRAIN_K, z: (Math.sin(v) * Math.sin(u) * 34 * r - 66) * BRAIN_K, s: 0.95, a: 0.16 + rnd() * 0.18 });
   }
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 80; i++) {
     const ang = rnd() * Math.PI * 2, rad = 8 + rnd() * 7, t = rnd();
-    dots.push({ x: Math.cos(ang) * rad, y: -34 - t * 48, z: -22 - t * 14 + Math.sin(ang) * rad, s: 0.95, a: 0.14 + rnd() * 0.16 });
+    dots.push({ x: Math.cos(ang) * rad * BRAIN_K, y: (-34 - t * 48) * BRAIN_K, z: (-22 - t * 14 + Math.sin(ang) * rad) * BRAIN_K, s: 0.95, a: 0.14 + rnd() * 0.16 });
   }
   return dots;
 })();
 const dustLinks = (() => {
   const links = [];
-  for (let i = 0; i < dust.length && links.length < 120; i += 9) {
+  for (let i = 0; i < dust.length && links.length < 150; i += 9) {
     const a = dust[i];
-    let best = -1, bd = 38;
+    let best = -1, bd = 46;
     for (let j = i + 1; j < Math.min(dust.length, i + 180); j++) {
       const b = dust[j];
       const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-      if (d > 14 && d < bd) { bd = d; best = j; }
+      if (d > 16 && d < bd) { bd = d; best = j; }
     }
     if (best >= 0) links.push([i, best]);
   }
   return links;
 })();
-const ripples = Array.from({ length: 14 }, (_, i) => ({ l: Math.floor((i / 14) * dustLinks.length), t: (i * 0.37) % 1, sp: 0.004 + (i % 4) * 0.0016, dir: i % 2 ? 1 : -1 }));
+const ripples = Array.from({ length: 16 }, (_, i) => ({ l: Math.floor((i / 16) * dustLinks.length), t: (i * 0.37) % 1, sp: 0.004 + (i % 4) * 0.0016, dir: i % 2 ? 1 : -1 }));
 const pulses = [];
-function spawnPulse(fromId, toId, color) { pulses.push({ fromId, toId, color, t: 0 }); }
+function spawnPulse(fromId, toId, color) { pulses.push({ fromId, toId, color, t: 0 }); brainDirty = true; }
+
+// Each neuron carries a little cloud of its own dust, so new ones never sit in the dark
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const neuronDustCache = new Map();
+function neuronDust(id) {
+  let d = neuronDustCache.get(id);
+  if (d) return d;
+  let seed = hashStr(id) || 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  d = [];
+  for (let i = 0; i < 7; i++) {
+    const u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1), r = 4 + rnd() * 11;
+    d.push([Math.sin(v) * Math.cos(u) * r, Math.cos(v) * r, Math.sin(v) * Math.sin(u) * r, 0.14 + rnd() * 0.2, rnd() > 0.8 ? 1.2 : 0.8]);
+  }
+  neuronDustCache.set(id, d);
+  return d;
+}
 
 const dustLayer = document.createElement('canvas');
 const dustCtx = dustLayer.getContext('2d');
@@ -3260,322 +3479,6 @@ const dustBuckets = (() => {
   });
   return { dark: [...map.dark.entries()], light: [...map.light.entries()] };
 })();
-
-function project(x, y, z, cx, cy, scale) {
-  const rx = x - cam.x, ry = y - cam.y, rz = z - cam.z;
-  const cosY = Math.cos(cam.ry), sinY = Math.sin(cam.ry);
-  const x1 = rx * cosY - rz * sinY;
-  const z1 = rz * cosY + rx * sinY;
-  const cosX = Math.cos(cam.rx), sinX = Math.sin(cam.rx);
-  const y2 = ry * cosX - z1 * sinX;
-  const z2 = z1 * cosX + ry * sinX;
-  const depth = 560 + z2 + (240 - (cam.zoom - 1) * 78);
-  if (depth <= 42) return { sx: -9999, sy: -9999, z: z2, p: -1 };
-  const p = 560 / depth;
-  const zs = scale * (0.42 + cam.zoom * 0.58);
-  return { sx: cx + x1 * p * zs, sy: cy - y2 * p * zs, z: z2, p };
-}
-
-function brainResize() {
-  const r = brainCanvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  brainCanvas.width = Math.max(1, Math.floor(r.width * dpr));
-  brainCanvas.height = Math.max(1, Math.floor(r.height * dpr));
-  brainInvalidate();
-}
-
-function settleCam(cur, target) {
-  return Math.abs(target - cur) < 0.0002 ? target : cur + (target - cur) * 0.12;
-}
-
-function brainVisible(n) {
-  return brainFilter === 'all' || n.aspectId === brainFilter;
-}
-
-function brainFrame(ts) {
-  requestAnimationFrame(brainFrame);
-  if (activeTab !== 'brain' || document.visibilityState === 'hidden') return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let w = brainCanvas.width / dpr, h = brainCanvas.height / dpr;
-  if (w < 10 || h < 10) { brainResize(); w = brainCanvas.width / dpr; h = brainCanvas.height / dpr; }
-  const moving = cam.rx !== cam.trx || cam.ry !== cam.try || cam.zoom !== cam.tzoom || cam.x !== cam.tx || cam.y !== cam.ty || cam.z !== cam.tz;
-  const busy = moving || brainDragging || pulses.length || brainDirty;
-  if (!busy && ts - brainLastTs < 33) return;
-  const dt = brainLastTs ? Math.min(3, (ts - brainLastTs) / 16.67) : 1;
-  brainLastTs = ts;
-  brainDirty = false;
-
-  cam.rx = settleCam(cam.rx, cam.trx);
-  cam.ry = settleCam(cam.ry, cam.try);
-  cam.zoom = settleCam(cam.zoom, cam.tzoom);
-  cam.x = settleCam(cam.x, cam.tx);
-  cam.y = settleCam(cam.y, cam.ty);
-  cam.z = settleCam(cam.z, cam.tz);
-
-  const dark = isDark();
-  const cx = w * 0.5, cy = h * 0.54;
-  const scale = Math.min(w, h) / 260;
-  const key = [cam.rx, cam.ry, cam.zoom, cam.x, cam.y, cam.z, w, h, dpr, dark].join('|');
-  if (key !== dustKey) {
-    if (dustLayer.width !== brainCanvas.width || dustLayer.height !== brainCanvas.height) {
-      dustLayer.width = brainCanvas.width;
-      dustLayer.height = brainCanvas.height;
-    }
-    dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dustCtx.clearRect(0, 0, w, h);
-    dustProj = dust.map(d => project(d.x, d.y, d.z, cx, cy, scale));
-    (dark ? dustBuckets.dark : dustBuckets.light).forEach(([a, idx]) => {
-      dustCtx.fillStyle = dark ? `rgba(210,220,238,${a})` : `rgba(15,23,42,${a})`;
-      dustCtx.beginPath();
-      idx.forEach(i => {
-        const p = dustProj[i];
-        if (p.p <= 0) return;
-        const r = dust[i].s * Math.min(2.4, p.p);
-        dustCtx.moveTo(p.sx + r, p.sy);
-        dustCtx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-      });
-      dustCtx.fill();
-    });
-    dustCtx.lineWidth = 0.55;
-    dustCtx.strokeStyle = dark ? 'rgba(186,202,228,0.07)' : 'rgba(15,23,42,0.1)';
-    dustCtx.beginPath();
-    dustLinks.forEach(([a, b]) => {
-      const pa = dustProj[a], pb = dustProj[b];
-      if (pa.p <= 0 || pb.p <= 0) return;
-      dustCtx.moveTo(pa.sx, pa.sy);
-      dustCtx.lineTo(pb.sx, pb.sy);
-    });
-    dustCtx.stroke();
-    dustKey = key;
-  }
-
-  const ctx = bctx;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = dark ? '#000000' : '#F2F2F7';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(dustLayer, 0, 0, w, h);
-
-  // ambient ripples
-  ripples.forEach(r => {
-    r.t += r.sp * dt;
-    if (r.t >= 1) { r.t = 0; r.l = Math.floor(Math.random() * dustLinks.length); r.dir = Math.random() > 0.5 ? 1 : -1; }
-    const ln = dustLinks[r.l];
-    if (!ln) return;
-    const pa = dustProj[r.dir === 1 ? ln[0] : ln[1]], pb = dustProj[r.dir === 1 ? ln[1] : ln[0]];
-    if (!pa || !pb || pa.p <= 0 || pb.p <= 0) return;
-    const f = Math.sin(r.t * Math.PI);
-    const x = pa.sx + (pb.sx - pa.sx) * r.t, y = pa.sy + (pb.sy - pa.sy) * r.t;
-    ctx.fillStyle = dark ? `rgba(240,248,255,${0.4 * f})` : `rgba(15,23,42,${0.35 * f})`;
-    ctx.beginPath();
-    ctx.arc(x, y, 1.1 * Math.min(1.2, pa.p), 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // project neurons
-  const map = {};
-  brainProj = state.neurons.map(n => {
-    const p = project(n.x, n.y, n.z, cx, cy, scale);
-    const item = { n, ...p };
-    map[n.id] = item;
-    return item;
-  });
-  const sel = brainSelected ? getNeuron(brainSelected) : null;
-  const selPath = new Set(sel ? neuronPath(sel).map(x => x.id) : []);
-
-  // links — batched by color/state into a few strokes (fast with thousands of neurons)
-  const linkBuckets = new Map();
-  const hotLinks = [];
-  state.neurons.forEach(n => {
-    if (!n.parentId) return;
-    const a = map[n.parentId], b = map[n.id];
-    if (!a || !b || a.p <= 0 || b.p <= 0) return;
-    const col = aspectColor(getAspect(n.aspectId)).g[1];
-    const hot = selPath.has(n.id) || (sel && n.parentId === sel.id);
-    const dim = !brainVisible(n);
-    if (hot) { hotLinks.push([a, b, col]); return; }
-    const key = col + '|' + (n.lit ? 1 : 0) + '|' + (dim ? 1 : 0);
-    if (!linkBuckets.has(key)) linkBuckets.set(key, []);
-    linkBuckets.get(key).push([a, b]);
-  });
-  const curve = (a, b) => {
-    const mx = (a.sx + b.sx) / 2 + (b.sy - a.sy) * 0.12, my = (a.sy + b.sy) / 2 - (b.sx - a.sx) * 0.12;
-    ctx.moveTo(a.sx, a.sy);
-    ctx.quadraticCurveTo(mx, my, b.sx, b.sy);
-  };
-  linkBuckets.forEach((list, key) => {
-    const [col, lit, dim] = key.split('|');
-    ctx.save();
-    ctx.globalAlpha = dim === '1' ? 0.07 : lit === '1' ? (dark ? 0.45 : 0.58) : 0.28;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = lit === '1' ? 1.05 : 0.9;
-    if (lit !== '1') ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    list.forEach(([a, b]) => curve(a, b));
-    ctx.stroke();
-    ctx.restore();
-  });
-  hotLinks.forEach(([a, b, col]) => {
-    ctx.save();
-    ctx.globalAlpha = 0.95;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    curve(a, b);
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  // pulses traveling along links
-  for (let i = pulses.length - 1; i >= 0; i--) {
-    const pl = pulses[i];
-    pl.t += 0.024 * dt;
-    if (pl.t >= 1) { pulses.splice(i, 1); continue; }
-    const a = map[pl.fromId], b = map[pl.toId];
-    if (!a || !b || a.p <= 0 || b.p <= 0) continue;
-    const mx = (a.sx + b.sx) / 2 + (b.sy - a.sy) * 0.12, my = (a.sy + b.sy) / 2 - (b.sx - a.sx) * 0.12;
-    for (let s = 0; s < 5; s++) {
-      const tt = Math.max(0, pl.t - s * 0.03), inv = 1 - tt;
-      const px = inv * inv * a.sx + 2 * inv * tt * mx + tt * tt * b.sx;
-      const py = inv * inv * a.sy + 2 * inv * tt * my + tt * tt * b.sy;
-      ctx.globalAlpha = (1 - s / 5) * 0.9;
-      ctx.fillStyle = pl.color;
-      ctx.beginPath();
-      ctx.arc(px, py, Math.max(0.6, 2 - s * 0.3), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // regular neurons — glow sprites + batched cores
-  const cores = new Map();
-  const rings = new Map();
-  const centers = [];
-  brainProj.forEach(it => {
-    const { n, sx, sy, p } = it;
-    if (p <= 0 || n.root || n.id === brainSelected) return;
-    const col = aspectColor(getAspect(n.aspectId)).g[1];
-    const dim = !brainVisible(n);
-    const ps = Math.min(2.3, p);
-    if (n.lit) {
-      const depth = Math.min(4, neuronDepthFast(n, map));
-      const size = Math.max(1.8, 3.4 - depth * 0.35) * ps;
-      ctx.globalAlpha = dim ? 0.06 : dark ? 0.55 : 0.4;
-      const R = size * 3.6;
-      ctx.drawImage(glowSprite(col), sx - R, sy - R, R * 2, R * 2);
-      const key = col + '|' + (dim ? 1 : 0);
-      if (!cores.has(key)) cores.set(key, []);
-      cores.get(key).push([sx, sy, size]);
-      if (!dim) centers.push([sx, sy, size * 0.42]);
-    } else {
-      const key = col + '|' + (dim ? 1 : 0);
-      if (!rings.has(key)) rings.set(key, []);
-      rings.get(key).push([sx, sy, 3.8 * ps]);
-    }
-  });
-  ctx.globalAlpha = 1;
-  cores.forEach((list, key) => {
-    const [col, dim] = key.split('|');
-    ctx.globalAlpha = dim === '1' ? 0.2 : 1;
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    list.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  centers.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
-  ctx.fill();
-  rings.forEach((list, key) => {
-    const [col, dim] = key.split('|');
-    ctx.save();
-    ctx.globalAlpha = dim === '1' ? 0.15 : 0.9;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.3;
-    ctx.setLineDash([2.4, 2.4]);
-    ctx.beginPath();
-    list.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  // roots and the selected neuron on top, back-to-front
-  const sorted = brainProj.filter(it => it.p > 0 && (it.n.root || it.n.id === brainSelected)).sort((a, b) => b.z - a.z);
-  sorted.forEach(it => {
-    const { n, sx, sy, p } = it;
-    const ps = Math.min(2.3, p);
-    const col = aspectColor(getAspect(n.aspectId));
-    const dim = !brainVisible(n);
-    const isSel = brainSelected === n.id;
-    ctx.save();
-    ctx.globalAlpha = dim ? 0.18 : 1;
-    if (n.root) {
-      const R = (isSel ? 34 : 28) * ps;
-      ctx.globalAlpha = dim ? 0.1 : dark ? 0.9 : 0.7;
-      ctx.drawImage(glowSprite(col.g[1], true), sx - R, sy - R, R * 2, R * 2);
-      ctx.globalAlpha = dim ? 0.2 : isSel ? 0.95 : 0.6;
-      ctx.strokeStyle = col.g[1];
-      ctx.lineWidth = isSel ? 1.6 : 1;
-      ctx.beginPath(); ctx.arc(sx, sy, 11 * ps, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = dim ? 0.3 : 1;
-      const cg = ctx.createRadialGradient(sx, sy, 0.3, sx, sy, 8 * ps);
-      cg.addColorStop(0, '#FFFFFF');
-      cg.addColorStop(0.4, dark ? '#FFFFFF' : col.g[1]);
-      cg.addColorStop(0.75, col.base);
-      cg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.arc(sx, sy, 8 * ps, 0, Math.PI * 2); ctx.fill();
-    } else if (n.lit) {
-      const size = Math.max(1.8, 3.4 - Math.min(4, neuronDepthFast(n, map)) * 0.35) * ps * 1.5;
-      ctx.globalAlpha = 0.6;
-      ctx.drawImage(glowSprite(col.g[1]), sx - size * 3.6, sy - size * 3.6, size * 7.2, size * 7.2);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col.g[1];
-      ctx.beginPath(); ctx.arc(sx, sy, size, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(sx, sy, size * 0.42, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.strokeStyle = col.g[1];
-      ctx.lineWidth = 1.3;
-      ctx.setLineDash([2.4, 2.4]);
-      ctx.beginPath(); ctx.arc(sx, sy, 5 * ps, 0, Math.PI * 2); ctx.stroke();
-    }
-    if (isSel) {
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = dark ? '#FFFFFF' : '#000000';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(sx, sy, (n.root ? 16 : 9) * ps, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-  });
-
-  // labels (roots always; others near the selection or when zoomed in)
-  const boxes = [];
-  const showAll = cam.zoom > 1.9;
-  brainProj.filter(it => it.p > 0).sort((a, b) => a.z - b.z).forEach(it => {
-    const { n, sx, sy, p } = it;
-    if (p <= 0 || !brainVisible(n)) return;
-    const near = sel && (n.id === sel.id || n.parentId === sel.id || selPath.has(n.id));
-    if (!n.root && !near && !showAll) return;
-    const text = n.root ? neuronTitle(n).toUpperCase() : (n.title.length > 34 ? n.title.slice(0, 33) + '…' : n.title);
-    ctx.font = n.root ? '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' : '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    const tw = ctx.measureText(text).width;
-    const ps = Math.min(2, p);
-    const lx = sx + (n.root ? 15 : 8) * ps;
-    const ly = sy - (n.root ? 9 : 4) * ps;
-    const box = { x: lx - 4, y: ly - 12, w: tw + 8, h: 16 };
-    if (!n.root && n.id !== brainSelected && boxes.some(b => !(box.x + box.w < b.x || box.x > b.x + b.w || box.y + box.h < b.y || box.y > b.y + b.h))) return;
-    boxes.push(box);
-    if (!n.root) {
-      ctx.fillStyle = dark ? 'rgba(28,28,30,0.78)' : 'rgba(255,255,255,0.85)';
-      roundRect(ctx, box.x, box.y, box.w, box.h, 6);
-      ctx.fill();
-    }
-    ctx.fillStyle = n.root ? aspectColor(getAspect(n.aspectId)).g[1] : (dark ? '#EBEBF5' : '#1C1C1E');
-    ctx.fillText(text, lx, ly);
-  });
-}
 
 const glowCache = new Map();
 function glowSprite(color, strong) {
@@ -3595,10 +3498,462 @@ function glowSprite(color, strong) {
   return c;
 }
 
-function neuronDepthFast(n, map) {
-  let d = 0, cur = n, guard = 0;
-  while (cur && cur.parentId && guard++ < 30) { d++; const it = map[cur.parentId]; cur = it ? it.n : null; }
-  return d;
+const trig = { cy: 1, sy: 0, cx: 1, sx: 0 };
+function updateTrig() {
+  trig.cy = Math.cos(cam.ry); trig.sy = Math.sin(cam.ry);
+  trig.cx = Math.cos(cam.rx); trig.sx = Math.sin(cam.rx);
+}
+function rotatePoint(x, y, z) {
+  const x1 = x * trig.cy - z * trig.sy;
+  const z1 = z * trig.cy + x * trig.sy;
+  return { x: x1, y: y * trig.cx - z1 * trig.sx, z: z1 * trig.cx + y * trig.sx };
+}
+function project(x, y, z, cx, cy, scale) {
+  const r = rotatePoint(x - cam.x, y - cam.y, z - cam.z);
+  const depth = 560 + r.z + (240 - (cam.zoom - 1) * 78);
+  if (depth <= 42) return { sx: -9999, sy: -9999, z: r.z, p: -1 };
+  const p = 560 / depth;
+  const zs = scale * (0.42 + cam.zoom * 0.58);
+  return { sx: cx + r.x * p * zs, sy: cy - r.y * p * zs, z: r.z, p };
+}
+
+function brainResize() {
+  const r = brainCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  brainCanvas.width = Math.max(1, Math.floor(r.width * dpr));
+  brainCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+  gizmoCanvas.width = gizmoCanvas.height = Math.round(78 * dpr);
+  gizmoKey = '';
+  brainDirty = true;
+  dustKey = '';
+}
+
+function settleCam(cur, target, k = 0.12) {
+  return Math.abs(target - cur) < 0.0002 ? target : cur + (target - cur) * k;
+}
+function brainVisible(n) {
+  return brainFilter === 'all' || n.aspectId === brainFilter;
+}
+
+// Smart layout: with many neurons each aspect is drawn compact; zooming in unfolds it
+function computeDisplay(now) {
+  const counts = {};
+  const roots = {};
+  state.neurons.forEach(n => {
+    if (n.root) roots[n.aspectId] = n;
+    else counts[n.aspectId] = (counts[n.aspectId] || 0) + 1;
+  });
+  const zoomT = clamp((cam.zoom - 1.05) / 1.25, 0, 1);
+  const k = {};
+  Object.keys(counts).forEach(id => {
+    const compact = clamp(1 - Math.log10(1 + counts[id]) / 4, 0.42, 1);
+    k[id] = compact + (1 - compact) * zoomT;
+  });
+  const disp = {};
+  state.neurons.forEach(n => {
+    const r = roots[n.aspectId];
+    if (n.root || !r) { disp[n.id] = { x: n.x, y: n.y, z: n.z, s: 1 }; return; }
+    const f = k[n.aspectId] || 1;
+    disp[n.id] = { x: r.x + (n.x - r.x) * f, y: r.y + (n.y - r.y) * f, z: r.z + (n.z - r.z) * f, s: 1 };
+  });
+  // newborn neurons fly out of their parent along the thread
+  neuronBirths.forEach((t0, id) => {
+    const n = getNeuron(id);
+    const d = disp[id];
+    const pd = n && disp[n.parentId];
+    if (!n || !d || !pd) { neuronBirths.delete(id); return; }
+    const t = (now - t0) / BIRTH_MS;
+    if (t >= 1.9) { neuronBirths.delete(id); dustKey = ''; return; }
+    const e = t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+    disp[id] = { x: pd.x + (d.x - pd.x) * e, y: pd.y + (d.y - pd.y) * e, z: pd.z + (d.z - pd.z) * e, s: 0.25 + 0.75 * e, birth: t };
+  });
+  return disp;
+}
+
+function brainFrame(ts) {
+  requestAnimationFrame(brainFrame);
+  if (activeTab !== 'brain' || document.visibilityState === 'hidden') return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = brainCanvas.width / dpr, h = brainCanvas.height / dpr;
+  if (w < 10 || h < 10) { brainResize(); w = brainCanvas.width / dpr; h = brainCanvas.height / dpr; }
+
+  // inertia after a flick
+  if (!brainDragging && (Math.abs(cam.vry) > 0.00015 || Math.abs(cam.vrx) > 0.00015)) {
+    cam.try += cam.vry;
+    cam.trx = clamp(cam.trx + cam.vrx, -1.1, 1.1);
+    cam.vry *= 0.9;
+    cam.vrx *= 0.9;
+  }
+  const moving = cam.rx !== cam.trx || cam.ry !== cam.try || cam.zoom !== cam.tzoom || cam.x !== cam.tx || cam.y !== cam.ty || cam.z !== cam.tz || viewCy !== viewCyT;
+  const busy = moving || brainDragging || pulses.length || neuronBirths.size || brainDirty;
+  if (!busy && ts - brainLastTs < 33) return;
+  const dt = brainLastTs ? Math.min(3, (ts - brainLastTs) / 16.67) : 1;
+  brainLastTs = ts;
+  brainDirty = false;
+
+  cam.rx = settleCam(cam.rx, cam.trx, 0.16);
+  cam.ry = settleCam(cam.ry, cam.try, 0.16);
+  cam.zoom = settleCam(cam.zoom, cam.tzoom, 0.1);
+  cam.x = settleCam(cam.x, cam.tx, 0.1);
+  cam.y = settleCam(cam.y, cam.ty, 0.1);
+  cam.z = settleCam(cam.z, cam.tz, 0.1);
+  viewCy = settleCam(viewCy, viewCyT, 0.12);
+  updateTrig();
+
+  const dark = isDark();
+  const cx = w * 0.5, cy = h * viewCy;
+  const scale = Math.min(w, h) / 228;
+  const disp = computeDisplay(ts);
+  brainDisp = disp;
+
+  // ----- cached layer: brain dust, neuron dust clouds, web links between hubs and siblings -----
+  const key = [cam.rx, cam.ry, cam.zoom, cam.x, cam.y, cam.z, w, h, dpr, dark, viewCy, brainVersion, state.neurons.length, brainFilter, neuronBirths.size].join('|');
+  if (key !== dustKey) {
+    if (dustLayer.width !== brainCanvas.width || dustLayer.height !== brainCanvas.height) {
+      dustLayer.width = brainCanvas.width;
+      dustLayer.height = brainCanvas.height;
+    }
+    const dc = dustCtx;
+    dc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dc.clearRect(0, 0, w, h);
+    dustProj = dust.map(d => project(d.x, d.y, d.z, cx, cy, scale));
+    (dark ? dustBuckets.dark : dustBuckets.light).forEach(([a, idx]) => {
+      dc.fillStyle = dark ? `rgba(210,220,238,${a})` : `rgba(15,23,42,${a})`;
+      dc.beginPath();
+      idx.forEach(i => {
+        const p = dustProj[i];
+        if (p.p <= 0) return;
+        const r = dust[i].s * Math.min(2.4, p.p);
+        dc.moveTo(p.sx + r, p.sy);
+        dc.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+      });
+      dc.fill();
+    });
+    dc.lineWidth = 0.55;
+    dc.strokeStyle = dark ? 'rgba(186,202,228,0.07)' : 'rgba(15,23,42,0.1)';
+    dc.beginPath();
+    dustLinks.forEach(([a, b]) => {
+      const pa = dustProj[a], pb = dustProj[b];
+      if (pa.p <= 0 || pb.p <= 0) return;
+      dc.moveTo(pa.sx, pa.sy);
+      dc.lineTo(pb.sx, pb.sy);
+    });
+    dc.stroke();
+
+    // dust around every neuron (capped for very large brains)
+    const nonRoot = state.neurons.filter(n => !n.root && !neuronBirths.has(n.id));
+    const every = Math.max(1, Math.ceil(nonRoot.length / 320));
+    dc.fillStyle = dark ? 'rgba(220,228,245,0.26)' : 'rgba(15,23,42,0.24)';
+    dc.beginPath();
+    for (let i = 0; i < nonRoot.length; i += every) {
+      const n = nonRoot[i];
+      const d = disp[n.id];
+      if (!d) continue;
+      const f = brainVisible(n) ? 1 : 0;
+      if (!f) continue;
+      neuronDust(n.id).forEach(([ox, oy, oz, , s]) => {
+        const p = project(d.x + ox, d.y + oy, d.z + oz, cx, cy, scale);
+        if (p.p <= 0) return;
+        const r = s * Math.min(2.2, p.p);
+        dc.moveTo(p.sx + r, p.sy);
+        dc.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+      });
+    }
+    dc.fill();
+
+    // the web: every hub is tied to its two nearest hubs, siblings are tied to each other
+    const proj = id => { const d = disp[id]; return d ? project(d.x, d.y, d.z, cx, cy, scale) : null; };
+    const roots = state.neurons.filter(n => n.root);
+    const seen = new Set();
+    dc.lineWidth = 0.9;
+    dc.strokeStyle = dark ? 'rgba(235,240,255,0.16)' : 'rgba(15,23,42,0.16)';
+    dc.beginPath();
+    roots.forEach(r => {
+      roots.filter(o => o !== r)
+        .sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y, a.z - r.z) - Math.hypot(b.x - r.x, b.y - r.y, b.z - r.z))
+        .slice(0, 2)
+        .forEach(o => {
+          const k2 = [r.id, o.id].sort().join('~');
+          if (seen.has(k2)) return;
+          seen.add(k2);
+          const a = proj(r.id), b = proj(o.id);
+          if (!a || !b || a.p <= 0 || b.p <= 0) return;
+          const mx = (a.sx + b.sx) / 2 + (b.sy - a.sy) * 0.08, my = (a.sy + b.sy) / 2 - (b.sx - a.sx) * 0.08;
+          dc.moveTo(a.sx, a.sy);
+          dc.quadraticCurveTo(mx, my, b.sx, b.sy);
+        });
+    });
+    dc.stroke();
+    const byParent = new Map();
+    state.neurons.forEach(n => { if (n.parentId && !neuronBirths.has(n.id)) { if (!byParent.has(n.parentId)) byParent.set(n.parentId, []); byParent.get(n.parentId).push(n); } });
+    dc.lineWidth = 0.6;
+    byParent.forEach(kids => {
+      if (kids.length < 2) return;
+      const col = aspectColor(getAspect(kids[0].aspectId)).g[1];
+      const vis = brainVisible(kids[0]);
+      dc.strokeStyle = rgba(col, vis ? (dark ? 0.2 : 0.26) : 0.04);
+      dc.beginPath();
+      for (let i = 0; i < kids.length; i++) {
+        const a = proj(kids[i].id), b = proj(kids[(i + 1) % kids.length].id);
+        if (!a || !b || a.p <= 0 || b.p <= 0 || (kids.length === 2 && i === 1)) continue;
+        dc.moveTo(a.sx, a.sy);
+        dc.lineTo(b.sx, b.sy);
+      }
+      dc.stroke();
+    });
+    dustKey = key;
+  }
+
+  const ctx = bctx;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = dark ? '#000000' : '#F2F2F7';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(dustLayer, 0, 0, w, h);
+
+  // ambient ripples
+  ripples.forEach(r => {
+    r.t += r.sp * dt;
+    if (r.t >= 1) { r.t = 0; r.l = Math.floor(Math.random() * dustLinks.length); r.dir = Math.random() > 0.5 ? 1 : -1; }
+    const ln = dustLinks[r.l];
+    if (!ln) return;
+    const pa = dustProj[r.dir === 1 ? ln[0] : ln[1]], pb = dustProj[r.dir === 1 ? ln[1] : ln[0]];
+    if (!pa || !pb || pa.p <= 0 || pb.p <= 0) return;
+    const f = Math.sin(r.t * Math.PI);
+    ctx.fillStyle = dark ? `rgba(240,248,255,${0.4 * f})` : `rgba(15,23,42,${0.35 * f})`;
+    ctx.beginPath();
+    ctx.arc(pa.sx + (pb.sx - pa.sx) * r.t, pa.sy + (pb.sy - pa.sy) * r.t, 1.1 * Math.min(1.2, pa.p), 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // project neurons
+  const map = {};
+  brainProj = state.neurons.map(n => {
+    const d = disp[n.id] || n;
+    const p = project(d.x, d.y, d.z, cx, cy, scale);
+    const item = { n, ...p, s: d.s || 1, birth: d.birth };
+    map[n.id] = item;
+    return item;
+  });
+  const sel = brainSelected ? getNeuron(brainSelected) : null;
+  const selPath = new Set(sel ? neuronPath(sel).map(x => x.id) : []);
+
+  // threads parent → child: solid (no gaps), batched by color
+  const linkBuckets = new Map();
+  const special = [];
+  state.neurons.forEach(n => {
+    if (!n.parentId) return;
+    const a = map[n.parentId], b = map[n.id];
+    if (!a || !b || a.p <= 0 || b.p <= 0) return;
+    const col = aspectColor(getAspect(n.aspectId)).g[1];
+    const hot = selPath.has(n.id) || (sel && n.parentId === sel.id);
+    if (hot || b.birth !== undefined) { special.push([a, b, col, hot, b.birth]); return; }
+    const key2 = col + '|' + (n.lit ? 1 : 0) + '|' + (brainVisible(n) ? 0 : 1);
+    if (!linkBuckets.has(key2)) linkBuckets.set(key2, []);
+    linkBuckets.get(key2).push([a, b]);
+  });
+  const curve = (a, b) => {
+    const mx = (a.sx + b.sx) / 2 + (b.sy - a.sy) * 0.12, my = (a.sy + b.sy) / 2 - (b.sx - a.sx) * 0.12;
+    ctx.moveTo(a.sx, a.sy);
+    ctx.quadraticCurveTo(mx, my, b.sx, b.sy);
+  };
+  linkBuckets.forEach((list, key2) => {
+    const [col, lit, dim] = key2.split('|');
+    ctx.globalAlpha = dim === '1' ? 0.07 : lit === '1' ? (dark ? 0.5 : 0.6) : (dark ? 0.3 : 0.36);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lit === '1' ? 1.15 : 0.9;
+    ctx.beginPath();
+    list.forEach(([a, b]) => curve(a, b));
+    ctx.stroke();
+  });
+  special.forEach(([a, b, col, hot, birth]) => {
+    ctx.globalAlpha = birth !== undefined ? 1 : 0.95;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = birth !== undefined && birth < 1 ? 2.4 : hot ? 1.8 : 1.2;
+    if (birth !== undefined && birth < 1) { ctx.shadowColor = col; ctx.shadowBlur = 12; }
+    ctx.beginPath();
+    curve(a, b);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  });
+  ctx.globalAlpha = 1;
+
+  // pulses traveling along threads
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const pl = pulses[i];
+    pl.t += 0.024 * dt;
+    if (pl.t >= 1) { pulses.splice(i, 1); continue; }
+    const a = map[pl.fromId], b = map[pl.toId];
+    if (!a || !b || a.p <= 0 || b.p <= 0) continue;
+    const mx = (a.sx + b.sx) / 2 + (b.sy - a.sy) * 0.12, my = (a.sy + b.sy) / 2 - (b.sx - a.sx) * 0.12;
+    for (let s = 0; s < 5; s++) {
+      const tt = Math.max(0, pl.t - s * 0.03), inv = 1 - tt;
+      ctx.globalAlpha = (1 - s / 5) * 0.9;
+      ctx.fillStyle = pl.color;
+      ctx.beginPath();
+      ctx.arc(inv * inv * a.sx + 2 * inv * tt * mx + tt * tt * b.sx, inv * inv * a.sy + 2 * inv * tt * my + tt * tt * b.sy, Math.max(0.6, 2 - s * 0.3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // regular neurons: glow sprites + batched cores; planned ones are hollow rings
+  const cores = new Map();
+  const rings = new Map();
+  const centers = [];
+  const depthOf = n => { let d = 0, c = n, g = 0; while (c && c.parentId && g++ < 30) { d++; const it = map[c.parentId]; c = it ? it.n : null; } return d; };
+  brainProj.forEach(it => {
+    const { n, sx, sy, p } = it;
+    if (p <= 0 || n.root || n.id === brainSelected || it.birth !== undefined) return;
+    const col = aspectColor(getAspect(n.aspectId)).g[1];
+    const dim = !brainVisible(n);
+    const ps = Math.min(2.3, p);
+    const size = Math.max(1.8, 3.4 - Math.min(4, depthOf(n)) * 0.35) * ps;
+    const k2 = col + '|' + (dim ? 1 : 0);
+    if (n.lit) {
+      ctx.globalAlpha = dim ? 0.06 : dark ? 0.55 : 0.4;
+      const R = size * 3.6;
+      ctx.drawImage(glowSprite(col), sx - R, sy - R, R * 2, R * 2);
+      if (!cores.has(k2)) cores.set(k2, []);
+      cores.get(k2).push([sx, sy, size]);
+      if (!dim) centers.push([sx, sy, size * 0.42]);
+    } else {
+      if (!rings.has(k2)) rings.set(k2, []);
+      rings.get(k2).push([sx, sy, size + 1.2]);
+    }
+  });
+  ctx.globalAlpha = 1;
+  cores.forEach((list, k2) => {
+    const [col, dim] = k2.split('|');
+    ctx.globalAlpha = dim === '1' ? 0.2 : 1;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    list.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  centers.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+  ctx.fill();
+  rings.forEach((list, k2) => {
+    const [col, dim] = k2.split('|');
+    ctx.globalAlpha = dim === '1' ? 0.15 : 0.95;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.4;
+    ctx.fillStyle = dark ? '#000' : '#F2F2F7';
+    ctx.beginPath();
+    list.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+    ctx.fill();
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+
+  // newborn neurons: growing core + expanding flash
+  brainProj.forEach(it => {
+    if (it.birth === undefined || it.p <= 0) return;
+    const col = aspectColor(getAspect(it.n.aspectId)).g[1];
+    const ps = Math.min(2.3, it.p);
+    const size = 3.4 * ps * it.s * (it.birth < 1 ? 1 : 1 + 0.4 * Math.sin(Math.min(1, it.birth - 1) * Math.PI));
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(glowSprite(col, true), it.sx - size * 6, it.sy - size * 6, size * 12, size * 12);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(it.sx, it.sy, size, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(it.sx, it.sy, size * 0.45, 0, Math.PI * 2); ctx.fill();
+    if (it.birth >= 1) {
+      const f = Math.min(1, (it.birth - 1) / 0.9);
+      ctx.globalAlpha = 1 - f;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2 * (1 - f) + 0.5;
+      ctx.beginPath(); ctx.arc(it.sx, it.sy, size + 4 + f * 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = (1 - f) * 0.6;
+      ctx.beginPath(); ctx.arc(it.sx, it.sy, size + 2 + f * 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  });
+
+  // hubs and the selected neuron on top, back-to-front
+  brainProj.filter(it => it.p > 0 && (it.n.root || it.n.id === brainSelected)).sort((a, b) => b.z - a.z).forEach(it => {
+    const { n, sx, sy, p } = it;
+    const ps = Math.min(2.3, p);
+    const col = aspectColor(getAspect(n.aspectId));
+    const dim = !brainVisible(n);
+    const isSel = brainSelected === n.id;
+    ctx.save();
+    if (n.root) {
+      const R = (isSel ? 36 : 30) * ps;
+      ctx.globalAlpha = dim ? 0.1 : dark ? 0.9 : 0.7;
+      ctx.drawImage(glowSprite(col.g[1], true), sx - R, sy - R, R * 2, R * 2);
+      ctx.globalAlpha = dim ? 0.2 : isSel ? 0.95 : 0.6;
+      ctx.strokeStyle = col.g[1];
+      ctx.lineWidth = isSel ? 1.6 : 1;
+      ctx.beginPath(); ctx.arc(sx, sy, 12 * ps, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = dim ? 0.3 : 1;
+      const cg = ctx.createRadialGradient(sx, sy, 0.3, sx, sy, 8.5 * ps);
+      cg.addColorStop(0, '#FFFFFF');
+      cg.addColorStop(0.4, dark ? '#FFFFFF' : col.g[1]);
+      cg.addColorStop(0.75, col.base);
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(sx, sy, 8.5 * ps, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const size = Math.max(1.8, 3.4 - Math.min(4, depthOf(n)) * 0.35) * ps * 1.5;
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(glowSprite(col.g[1]), sx - size * 3.6, sy - size * 3.6, size * 7.2, size * 7.2);
+      ctx.globalAlpha = 1;
+      if (n.lit) {
+        ctx.fillStyle = col.g[1];
+        ctx.beginPath(); ctx.arc(sx, sy, size, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(sx, sy, size * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.strokeStyle = col.g[1];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(sx, sy, size + 1, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    if (isSel) {
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = dark ? '#FFFFFF' : '#000000';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(sx, sy, (n.root ? 17 : 10) * ps, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // labels: hubs always; the selection and its family; everyone when zoomed in
+  const boxes = [];
+  const showAll = cam.zoom > 1.9;
+  let budget = 80;
+  const prio = it => (it.n.root ? 3 : it.n.id === brainSelected ? 2 : (sel && (it.n.parentId === sel.id || selPath.has(it.n.id))) ? 1 : 0);
+  brainProj.filter(it => it.p > 0).sort((a, b) => (prio(b) - prio(a)) || (a.z - b.z)).forEach(it => {
+    const { n, sx, sy, p } = it;
+    if (!brainVisible(n) || budget <= 0) return;
+    const near = sel && (n.id === sel.id || n.parentId === sel.id || selPath.has(n.id));
+    if (!n.root && !near && !showAll && it.birth === undefined) return;
+    const text = n.root ? neuronTitle(n).toUpperCase() : (n.title.length > 34 ? n.title.slice(0, 33) + '…' : n.title);
+    ctx.font = n.root ? '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' : '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const tw = ctx.measureText(text).width;
+    const ps = Math.min(2, p);
+    const lx = sx + (n.root ? 16 : 9) * ps;
+    const ly = sy - (n.root ? 9 : 4) * ps;
+    const box = { x: lx - 4, y: ly - 12, w: tw + 8, h: 16 };
+    if (!n.root && boxes.some(b => !(box.x + box.w < b.x || box.x > b.x + b.w || box.y + box.h < b.y || box.y > b.y + b.h))) return;
+    boxes.push(box);
+    budget--;
+    if (!n.root) {
+      ctx.globalAlpha = it.birth !== undefined ? Math.min(1, it.birth) : 1;
+      ctx.fillStyle = dark ? 'rgba(28,28,30,0.8)' : 'rgba(255,255,255,0.88)';
+      roundRect(ctx, box.x, box.y, box.w, box.h, 6);
+      ctx.fill();
+    }
+    ctx.fillStyle = n.root ? aspectColor(getAspect(n.aspectId)).g[1] : (dark ? '#EBEBF5' : '#1C1C1E');
+    ctx.fillText(text, lx, ly);
+    ctx.globalAlpha = 1;
+  });
+
+  drawGizmo(dark);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -3611,22 +3966,71 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function focusNeuron(id, openSheetToo = false) {
+// ---------- Orientation gizmo: a tiny brain that turns with the big one ----------
+const gizmoDots = dust.filter((_, i) => i % 6 === 0);
+function drawGizmo(dark) {
+  const key = [cam.rx.toFixed(3), cam.ry.toFixed(3), dark, gizmoCanvas.width].join('|');
+  if (key === gizmoKey) return;
+  gizmoKey = key;
+  const dpr = gizmoCanvas.width / 78;
+  const g = gctx;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, 78, 78);
+  const c = 39, s = 0.17;
+  // back-to-front dots, front ones brighter
+  const pts = gizmoDots.map(d => rotatePoint(d.x, d.y, d.z)).sort((a, b) => b.z - a.z);
+  pts.forEach(p => {
+    const front = clamp(0.5 - p.z / 300, 0.15, 1);
+    g.fillStyle = dark ? `rgba(220,228,245,${0.25 + 0.55 * front})` : `rgba(15,23,42,${0.2 + 0.5 * front})`;
+    g.fillRect(c + p.x * s - 0.7, c - p.y * s - 0.7, 1.4, 1.4);
+  });
+  const axes = [
+    { v: [1, 0, 0], col: '#FF453A', label: 'право' },
+    { v: [0, 1, 0], col: '#30D158', label: 'верх' },
+    { v: [0, 0, 1], col: '#0A84FF', label: 'лоб' }
+  ].map(a => ({ ...a, r: rotatePoint(a.v[0], a.v[1], a.v[2]) })).sort((a, b) => b.r.z - a.r.z);
+  g.font = '700 8px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  axes.forEach(a => {
+    const L = 22;
+    const ex = c + a.r.x * L, ey = c - a.r.y * L;
+    const back = a.r.z > 0.15;
+    g.globalAlpha = back ? 0.3 : 1;
+    g.strokeStyle = a.col;
+    g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(c, c); g.lineTo(ex, ey); g.stroke();
+    g.fillStyle = a.col;
+    g.beginPath(); g.arc(ex, ey, 2.6, 0, Math.PI * 2); g.fill();
+    const len = Math.hypot(a.r.x, a.r.y);
+    if (len > 0.25) {
+      const lx = c + a.r.x / len * (L + 11), ly = c - a.r.y / len * (L + 9);
+      g.fillStyle = a.col;
+      g.fillText(a.label, clamp(lx, 12, 66), clamp(ly, 6, 72));
+    }
+  });
+  g.globalAlpha = 1;
+}
+
+// ---------- Camera ----------
+function focusNeuron(id, openPanel = false) {
   const n = getNeuron(id);
   brainSelected = n ? n.id : null;
   if (n) {
-    cam.tx = n.x * 0.75; cam.ty = n.y * 0.75; cam.tz = n.z * 0.75;
+    cam.vrx = cam.vry = 0;
+    cam.tx = n.x * 0.8; cam.ty = n.y * 0.8; cam.tz = n.z * 0.8;
     cam.try = -Math.atan2(n.x, n.z || 1) * 0.7;
     cam.trx = clamp((n.y / 140) * 0.7, -0.85, 0.85);
-    cam.tzoom = n.root ? 1.9 : 2.6;
+    cam.tzoom = n.root ? 1.9 : 2.7;
     if (n.parentId) spawnPulse(n.parentId, n.id, aspectColor(getAspect(n.aspectId)).g[1]);
-    if (openSheetToo) openNeuronSheet(n.id);
+    if (openPanel) openBrainPanel({ aspectId: n.aspectId, neuronId: n.root ? null : n.id });
   }
   brainDirty = true;
 }
 function resetBrainCamera() {
   brainSelected = null;
-  Object.assign(cam, { trx: 0.22, try: -0.4, tzoom: 1, tx: 0, ty: 0, tz: 0 });
+  cam.vrx = cam.vry = 0;
+  Object.assign(cam, CAM_HOME);
   brainDirty = true;
 }
 
@@ -3644,22 +4048,29 @@ screenRenderers.brain = renderBrainUI;
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-brain-filter]');
   if (!b) return;
-  brainFilter = b.dataset.brainFilter;
+  const id = b.dataset.brainFilter;
   haptic('select');
-  if (brainFilter === 'all') resetBrainCamera();
-  else {
-    const r = rootOf(brainFilter);
-    if (r) focusNeuron(r.id);
+  if (id === 'all') {
+    brainFilter = 'all';
+    const p = sheetStack.find(s => s.opts.kind === 'brain');
+    if (p) closeSheet(p);
+    resetBrainCamera();
+  } else {
+    brainFilter = id;
+    const r = rootOf(id);
+    if (r) focusNeuron(r.id, true);
   }
+  dustKey = '';
   renderBrainUI();
 });
 
-// ---------- Pointer: rotate, pinch zoom, tap ----------
+// ---------- Pointer: rotate with inertia, pinch zoom, tap, double-tap reset ----------
 const bPointers = new Map();
-let bPinch = 0, bPinchZoom = 1, bStartX = 0, bStartY = 0, bMoved = false;
+let bPinch = 0, bPinchZoom = 1, bStartX = 0, bStartY = 0, bMoved = false, bLastTap = 0;
 brainCanvas.addEventListener('pointerdown', e => {
   bPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { brainCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+  cam.vrx = cam.vry = 0;
   if (bPointers.size === 1) { brainDragging = true; bStartX = e.clientX; bStartY = e.clientY; bMoved = false; }
   else if (bPointers.size === 2) {
     brainDragging = false; bMoved = true;
@@ -3675,14 +4086,18 @@ brainCanvas.addEventListener('pointermove', e => {
   if (bPointers.size === 2) {
     const p = [...bPointers.values()];
     const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-    if (bPinch > 8) cam.tzoom = clamp(bPinchZoom * (d / bPinch), 0.5, 9);
+    if (bPinch > 8) cam.tzoom = clamp(bPinchZoom * (d / bPinch), 0.6, 9);
     return;
   }
   if (!brainDragging) return;
   const dx = e.clientX - bStartX, dy = e.clientY - bStartY;
   if (Math.abs(dx) > 3 || Math.abs(dy) > 3) bMoved = true;
-  cam.try += dx * 0.0058;
-  cam.trx = clamp(cam.trx + dy * 0.0058, -1.25, 1.25);
+  // calm, predictable rotation: yaw left/right, pitch up/down (clamped so the brain never flips)
+  const sens = 0.0048 / Math.sqrt(Math.max(1, cam.zoom));
+  cam.try += dx * sens;
+  cam.trx = clamp(cam.trx + dy * sens, -1.1, 1.1);
+  cam.vry = dx * sens * 0.55;
+  cam.vrx = dy * sens * 0.55;
   bStartX = e.clientX; bStartY = e.clientY;
 });
 function brainPointerEnd(e, cancel) {
@@ -3693,6 +4108,7 @@ function brainPointerEnd(e, cancel) {
     brainDragging = true; bStartX = r.x; bStartY = r.y; bMoved = true;
   } else if (!bPointers.size) brainDragging = false;
   if (!tap) return;
+  cam.vrx = cam.vry = 0;
   const rect = brainCanvas.getBoundingClientRect();
   const mx = e.clientX - rect.left, my = e.clientY - rect.top;
   let hit = null, best = 26;
@@ -3704,134 +4120,256 @@ function brainPointerEnd(e, cancel) {
   if (hit) {
     haptic('light');
     focusNeuron(hit.id, true);
-  } else if (brainSelected) {
-    brainSelected = null;
-    brainDirty = true;
+    return;
   }
+  const now = Date.now();
+  if (now - bLastTap < 320) { haptic('light'); resetBrainCamera(); }
+  else if (brainSelected) { brainSelected = null; brainDirty = true; }
+  bLastTap = now;
 }
 brainCanvas.addEventListener('pointerup', e => brainPointerEnd(e, false));
 brainCanvas.addEventListener('pointercancel', e => brainPointerEnd(e, true));
 brainCanvas.addEventListener('wheel', e => {
   e.preventDefault();
-  cam.tzoom = clamp(cam.tzoom * Math.exp(-e.deltaY * 0.0014), 0.5, 9);
+  cam.tzoom = clamp(cam.tzoom * Math.exp(-e.deltaY * 0.0014), 0.6, 9);
 }, { passive: false });
+gizmoCanvas.addEventListener('click', () => { haptic('light'); resetBrainCamera(); });
 window.addEventListener('resize', debounce(() => { if (activeTab === 'brain') brainResize(); }, 120));
 
-// ---------- Neuron sheet ----------
-function openNeuronSheet(id) {
-  let curId = id;
-  const existing = sheetStack.find(s => s.opts.kind === 'neuron');
-  if (existing) { existing.opts.setId(id); return; }
-  const saveNote = debounce((n, v) => { n.note = v.slice(0, 20000); save(); }, 500);
-  const saveTitle = debounce((n, v) => {
-    n.title = v.trim().slice(0, 200) || 'Нейрон';
-    if (n.noteId) { const note = getNote(n.noteId); if (note) { note.title = n.title; note.updatedAt = Date.now(); } }
-    save();
-    brainDirty = true;
-  }, 500);
-  const sheetObj = openSheet({
-    kind: 'neuron',
-    title: '',
-    size: 'auto',
-    live: true,
-    setId(newId) { curId = newId; sheetObj.rerender(); },
-    onClose() { brainSelected = null; brainDirty = true; },
-    render(body, sheet) {
-      const n = getNeuron(curId);
-      if (!n) { sheet.close(); return; }
-      const a = getAspect(n.aspectId);
-      const p = aspectColor(a);
-      const path = neuronPath(n);
-      const kids = childrenOf(n.id);
-      const note = n.noteId ? getNote(n.noteId) : null;
-      sheet.setTitle(n.root ? 'Аспект' : 'Нейрон');
-      body.innerHTML = `
-        <div class="crumbs">${path.map((x, i) => i === path.length - 1
-          ? `<span>${esc(neuronTitle(x))}</span>`
-          : `<button type="button" data-nav-neuron="${x.id}">${esc(neuronTitle(x))}</button><span>›</span>`).join('')}</div>
-        <div class="hstack" style="align-items:flex-start">
-          <span class="dot" style="--c:${p.g[1]};margin-top:12px;width:12px;height:12px"></span>
-          ${n.root
-            ? `<div class="neuron-title">${esc(aspectLabel(a))}</div>`
-            : `<input class="neuron-title" id="nr-title" maxlength="200" value="${esc(n.title)}" />`}
-        </div>
-        ${n.root ? '' : `
-        <div class="list" style="margin-top:12px">
-          <div class="row" data-nr-lit style="cursor:pointer"><div class="row-main"><div class="row-title">Освоено</div><div class="row-sub">${n.lit ? 'Нейрон светится' : 'Прозрачный — в планах'}</div></div><span class="switch ${n.lit ? 'on' : ''}"></span></div>
-        </div>`}
-        <div class="group-title">Мысли</div>
-        <textarea class="field" id="nr-note" rows="4" maxlength="20000" placeholder="Что понравилось, что нет, выводы…">${esc(n.note)}</textarea>
-        <div class="group-title">Заметка</div>
-        <div class="list">
-          ${note
-            ? `<button type="button" class="row" data-nr-open-note><span class="row-icon" style="background:#FF9F0A">${icon('notes', 18)}</span><div class="row-main"><div class="row-title">${esc(note.title || 'Без названия')}</div><div class="row-sub">${esc(note.body.slice(0, 80) || 'Пустая')}</div></div><span class="chev">${icon('chevron', 16)}</span></button>`
-            : `<button type="button" class="row tinted" data-nr-make-note><span class="row-icon" style="background:#FF9F0A">${icon('compose', 18)}</span><div class="row-main"><div class="row-title">Создать заметку</div></div></button>`}
-        </div>
-        <div class="group-title">Нити · ${kids.length}</div>
-        <div class="list">
-          ${kids.map(k => `<button type="button" class="row" data-nav-neuron="${k.id}">
-            <span class="dot" style="--c:${k.lit ? p.g[1] : 'transparent'};border:1.5px ${k.lit ? 'solid' : 'dashed'} ${p.g[1]};margin-left:10px;margin-right:10px"></span>
-            <div class="row-main"><div class="row-title">${esc(k.title)}</div>${childrenOf(k.id).length ? `<div class="row-sub">${childrenOf(k.id).length} ${plural(childrenOf(k.id).length, 'нить', 'нити', 'нитей')}</div>` : ''}</div>
-            <span class="chev">${icon('chevron', 16)}</span></button>`).join('')}
-          <button type="button" class="row tinted" data-nr-add><span class="row-icon" style="background:${p.base}">${icon('plus', 18, 2.5)}</span><div class="row-main"><div class="row-title">Новая нить</div></div></button>
-        </div>
-        ${n.root ? '' : `<button type="button" class="btn danger block" data-nr-del style="margin-top:22px">Удалить нейрон</button>
-        <p class="footnote">Нити удалённого нейрона не пропадут — они перейдут к родителю.</p>`}`;
+// ---------- Birth of a thread: animation + iPhone-like haptic «трррунь» ----------
+function birthNeuron(n) {
+  const parent = getNeuron(n.parentId);
+  neuronBirths.set(n.id, performance.now());
+  hapticPattern('grow');
+  brainInvalidate();
+  if (parent) {
+    // frame parent and child together
+    cam.vrx = cam.vry = 0;
+    cam.tx = (parent.x + n.x) / 2 * 0.8; cam.ty = (parent.y + n.y) / 2 * 0.8; cam.tz = (parent.z + n.z) / 2 * 0.8;
+    cam.tzoom = Math.max(cam.tzoom, parent.root ? 2.1 : 2.6);
+    setTimeout(() => spawnPulse(parent.id, n.id, aspectColor(getAspect(n.aspectId)).g[1]), BIRTH_MS);
+  }
+  renderBrainUI();
+}
 
-      $$('[data-nav-neuron]', body).forEach(b => b.addEventListener('click', () => { curId = b.dataset.navNeuron; focusNeuron(curId); haptic('select'); sheet.rerender(); body.scrollTop = 0; }));
-      const t = $('#nr-title', body);
-      if (t) t.addEventListener('input', () => saveTitle(n, t.value));
-      const ta = $('#nr-note', body);
-      ta.addEventListener('input', () => saveNote(n, ta.value));
-      const lit = $('[data-nr-lit]', body);
-      if (lit) lit.addEventListener('click', () => {
-        n.lit = !n.lit;
-        haptic(n.lit ? 'success' : 'light');
-        if (n.lit && n.parentId) spawnPulse(n.parentId, n.id, p.g[1]);
-        save();
-        brainDirty = true;
-        sheet.rerender();
-      });
-      const on = $('[data-nr-open-note]', body);
-      if (on) on.addEventListener('click', () => openNoteEditor(note.id));
-      const mk = $('[data-nr-make-note]', body);
-      if (mk) mk.addEventListener('click', () => {
-        const nt = createNote({ title: neuronTitle(n), body: n.note || '', aspectId: n.aspectId });
-        nt.neuronId = n.root ? null : n.id;
-        if (!n.root) n.noteId = nt.id;
-        save();
-        sheet.rerender();
-        openNoteEditor(nt.id);
-      });
-      $('[data-nr-add]', body).addEventListener('click', async () => {
-        const title = await promptAlert('Новая нить', { placeholder: 'Например: «Капитанская дочка»', message: `от «${neuronTitle(n)}»` });
-        if (!title) return;
-        const c = addNeuron({ parentId: n.id, title });
-        spawnPulse(n.id, c.id, p.g[1]);
-        save();
-        haptic('success');
-        brainDirty = true;
-        renderBrainUI();
-        sheet.rerender();
-      });
-      const del = $('[data-nr-del]', body);
-      if (del) del.addEventListener('click', async () => {
-        if (!(await confirmAlert('Удалить нейрон?', `«${n.title}» удалится, его нити перейдут к «${neuronTitle(getNeuron(n.parentId))}».`))) return;
-        const parent = n.parentId;
-        deleteNeuron(n.id);
-        save();
-        brainDirty = true;
-        renderBrainUI();
-        curId = parent;
-        focusNeuron(parent);
-        sheet.rerender();
-      });
-    }
+async function growThread(parent) {
+  if (!parent) return null;
+  const title = await promptAlert('Новая нить', { placeholder: 'Книга, навык, мысль…', message: `от «${neuronTitle(parent)}»`, ok: 'Создать' });
+  if (!title) return null;
+  const n = addNeuron({ parentId: parent.id, title });
+  save();
+  if (activeTab !== 'brain') switchTab('brain');
+  birthNeuron(n);
+  return n;
+}
+
+// =====================================================================
+// BRAIN PANEL — half-height panel: aspect neurons as a tree + details
+// =====================================================================
+let bp = null;
+function openNeuronSheet(id) {
+  const n = getNeuron(id);
+  if (n) openBrainPanel({ aspectId: n.aspectId, neuronId: n.root ? null : n.id });
+}
+
+function openBrainPanel({ aspectId, neuronId = null }) {
+  if (bp && !bp.sheet.closed) {
+    bp.aspectId = aspectId;
+    bp.neuronId = neuronId;
+    bp.sheet.rerender();
+    bp.sheet.body.scrollTop = 0;
+    return;
+  }
+  bp = { aspectId, neuronId, toggled: new Set(), sheet: null };
+  viewCyT = 0.31;
+  bp.sheet = openSheet({
+    kind: 'brain',
+    size: 'half',
+    modal: false,
+    title: '',
+    left: ' ',
+    right: 'Готово',
+    live: true,
+    onLeft: () => bpBack(),
+    onClose: () => { viewCyT = 0.56; bp = null; brainFilter = 'all'; resetBrainCamera(); renderBrainUI(); },
+    render: renderBrainPanel
   });
 }
 
+function bpBack() {
+  if (!bp || !bp.neuronId) return;
+  const n = getNeuron(bp.neuronId);
+  const parent = n && n.parentId ? getNeuron(n.parentId) : null;
+  bp.neuronId = parent && !parent.root ? parent.id : null;
+  focusNeuron(bp.neuronId || (rootOf(bp.aspectId) || {}).id);
+  haptic('select');
+  bp.sheet.rerender();
+}
+
+function bpOpen(id) {
+  const n = getNeuron(id);
+  if (!n) return;
+  bp.aspectId = n.aspectId;
+  bp.neuronId = n.root ? null : n.id;
+  focusNeuron(n.id);
+  haptic('select');
+  bp.sheet.rerender();
+  bp.sheet.body.scrollTop = 0;
+}
+
+const bpSaveNote = debounce((id, v) => { const n = getNeuron(id); if (n) { n.note = v.slice(0, 20000); save(); } }, 500);
+const bpSaveTitle = debounce((id, v) => {
+  const n = getNeuron(id);
+  if (!n) return;
+  n.title = v.trim().slice(0, 200) || 'Нейрон';
+  if (n.noteId) { const note = getNote(n.noteId); if (note) { note.title = n.title; note.updatedAt = Date.now(); } }
+  save();
+  brainDirty = true;
+}, 500);
+
+function renderBrainPanel(body, sheet) {
+  if (!bp) return;
+  let a = getAspect(bp.aspectId);
+  if (!a) { a = activeAspects()[0]; if (!a) { sheet.close(); return; } bp.aspectId = a.id; }
+  const p = aspectColor(a);
+  const root = rootOf(a.id);
+  const aspects = state.aspects.filter(x => !x.archived || state.neurons.some(n => n.aspectId === x.id && !n.root));
+  const chips = `<div class="chips bp-chips">${aspects.map(x => `<button type="button" class="chip ${x.id === a.id ? 'color-on' : ''}" style="--c:${aspectColor(x).base}" data-bp-asp="${x.id}"><span class="dot"></span>${esc(aspectLabel(x))}</button>`).join('')}</div>`;
+  const leftBtn = $('.sheet-left', sheet.el);
+  const n = bp.neuronId ? getNeuron(bp.neuronId) : null;
+  if (bp.neuronId && !n) bp.neuronId = null;
+
+  if (!n) {
+    // ----- list mode: the whole tree of this aspect -----
+    sheet.setTitle(aspectLabel(a));
+    leftBtn.textContent = '';
+    const all = state.neurons.filter(x => x.aspectId === a.id && !x.root);
+    const lit = all.filter(x => x.lit).length;
+    const rows = [];
+    const walk = (parentId, depth) => {
+      const kids = state.neurons.filter(x => x.parentId === parentId).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
+      kids.forEach(k => {
+        const sub = state.neurons.some(x => x.parentId === k.id);
+        const open = sub && ((depth < 1) !== bp.toggled.has(k.id));
+        const note = k.noteId ? getNote(k.noteId) : null;
+        const desc = (k.note || (note ? note.body : '') || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+        rows.push(`<div class="bp-row" style="--d:${Math.min(depth, 6)}">
+          ${sub ? `<button type="button" class="bp-caret ${open ? 'open' : ''}" data-bp-toggle="${k.id}" aria-label="${open ? 'Свернуть' : 'Развернуть'}">${icon('chevron', 14, 2.6)}</button>` : '<span class="bp-caret-sp"></span>'}
+          <button type="button" class="bp-main" data-bp-open="${k.id}">
+            <span class="bp-dot ${k.lit ? 'lit' : ''}" style="--c:${p.g[1]}"></span>
+            <span class="bp-text"><span class="bp-name">${esc(k.title)}</span>${desc ? `<span class="bp-desc">${esc(desc)}</span>` : ''}</span>
+            ${note ? `<span class="bp-badge">${icon('notes', 13)}</span>` : ''}
+          </button>
+        </div>`);
+        if (open) walk(k.id, depth + 1);
+      });
+    };
+    if (root) walk(root.id, 0);
+    body.innerHTML = `${chips}
+      <div class="bp-head">
+        <span class="bp-hub" style="background:linear-gradient(135deg, ${p.g[0]}, ${p.g[1]})">${esc(a.emoji || '•')}</span>
+        <div class="row-main"><div class="bp-title">${esc(a.name)}</div><div class="row-sub">${all.length} ${plural(all.length, 'нейрон', 'нейрона', 'нейронов')} · ${lit} ${plural(lit, 'освоен', 'освоено', 'освоено')}</div></div>
+        <button type="button" class="pill-btn bp-grow" data-bp-grow="${root ? root.id : ''}">${icon('plus', 18, 2.6)}Нить</button>
+      </div>
+      ${rows.length ? `<div class="list bp-tree">${rows.join('')}</div>` : `<div class="card empty"><div class="empty-ico">🌱</div><div class="empty-title">Пока пусто</div><div class="empty-sub">Вырасти первую нить — книгу, навык или мысль</div></div>`}`;
+  } else {
+    // ----- detail mode -----
+    const path = neuronPath(n);
+    const kids = childrenOf(n.id).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
+    const note = n.noteId ? getNote(n.noteId) : null;
+    const parent = getNeuron(n.parentId);
+    sheet.setTitle('Нейрон');
+    leftBtn.textContent = '‹ ' + (parent && !parent.root ? neuronTitle(parent) : a.name).slice(0, 16);
+    body.innerHTML = `${chips}
+      <div class="crumbs">${path.map((x, i) => i === path.length - 1 ? `<span>${esc(neuronTitle(x))}</span>` : `<button type="button" data-bp-open="${x.id}">${esc(neuronTitle(x))}</button><span>›</span>`).join('')}</div>
+      <div class="hstack" style="align-items:flex-start">
+        <span class="bp-dot ${n.lit ? 'lit' : ''}" style="--c:${p.g[1]};margin-top:12px;width:12px;height:12px"></span>
+        <input class="neuron-title" id="bp-title" maxlength="200" value="${esc(n.title)}" />
+      </div>
+      <div class="list" style="margin-top:10px">
+        <div class="row" data-bp-lit style="cursor:pointer"><div class="row-main"><div class="row-title">Освоено</div><div class="row-sub">${n.lit ? 'Нейрон светится' : 'Полый — в планах'}</div></div><span class="switch ${n.lit ? 'on' : ''}"></span></div>
+      </div>
+      <div class="group-title">Мысли</div>
+      <textarea class="field" id="bp-note" rows="3" maxlength="20000" placeholder="Что понравилось, что нет, выводы…">${esc(n.note)}</textarea>
+      <div class="group-title">Заметка</div>
+      ${note
+        ? `<button type="button" class="card bp-note-card" data-bp-open-note><div class="bp-note-title">${esc(note.title || 'Без названия')}</div><div class="bp-note-body">${esc(note.body.slice(0, 400) || 'Пустая')}</div><div class="tint small" style="margin-top:8px">Открыть заметку ›</div></button>`
+        : `<div class="list"><button type="button" class="row tinted" data-bp-make-note><span class="row-icon" style="background:#FF9F0A">${icon('compose', 18)}</span><div class="row-main"><div class="row-title">Создать заметку</div></div></button></div>`}
+      <div class="group-title">Нити · ${kids.length}</div>
+      <div class="list">
+        ${kids.map(k => `<button type="button" class="row" data-bp-open="${k.id}"><span class="bp-dot ${k.lit ? 'lit' : ''}" style="--c:${p.g[1]};margin:0 9px"></span><div class="row-main"><div class="row-title">${esc(k.title)}</div>${k.note ? `<div class="row-sub">${esc(k.note.slice(0, 80))}</div>` : ''}</div><span class="chev">${icon('chevron', 16)}</span></button>`).join('')}
+        <button type="button" class="row tinted" data-bp-grow="${n.id}"><span class="row-icon" style="background:${p.base}">${icon('plus', 18, 2.5)}</span><div class="row-main"><div class="row-title">Новая нить</div></div></button>
+      </div>
+      <button type="button" class="btn danger block" data-bp-del style="margin-top:20px">Удалить нейрон</button>
+      <p class="footnote">Нити удалённого нейрона не пропадут — перейдут к «${esc(parent ? neuronTitle(parent) : a.name)}».</p>`;
+
+    const t = $('#bp-title', body);
+    t.addEventListener('input', () => bpSaveTitle(n.id, t.value));
+    const ta = $('#bp-note', body);
+    ta.addEventListener('input', () => bpSaveNote(n.id, ta.value));
+    $('[data-bp-lit]', body).addEventListener('click', () => {
+      n.lit = !n.lit;
+      haptic(n.lit ? 'success' : 'light');
+      if (n.lit && n.parentId) spawnPulse(n.parentId, n.id, p.g[1]);
+      save();
+      brainInvalidate();
+      sheet.rerender();
+    });
+    const on = $('[data-bp-open-note]', body);
+    if (on) on.addEventListener('click', () => openNoteEditor(note.id));
+    const mk = $('[data-bp-make-note]', body);
+    if (mk) mk.addEventListener('click', () => {
+      const nt = createNote({ title: n.title, body: n.note || '', aspectId: n.aspectId });
+      nt.neuronId = n.id;
+      n.noteId = nt.id;
+      save();
+      sheet.rerender();
+      openNoteEditor(nt.id);
+    });
+    $('[data-bp-del]', body).addEventListener('click', async () => {
+      if (!(await confirmAlert('Удалить нейрон?', `«${n.title}» удалится, его нити перейдут к «${neuronTitle(parent)}».`))) return;
+      deleteNeuron(n.id);
+      save();
+      brainInvalidate();
+      renderBrainUI();
+      bp.neuronId = parent && !parent.root ? parent.id : null;
+      focusNeuron(parent ? parent.id : null);
+      haptic('warning');
+      sheet.rerender();
+    });
+  }
+
+  $$('[data-bp-asp]', body).forEach(b => b.addEventListener('click', () => {
+    bp.aspectId = b.dataset.bpAsp;
+    bp.neuronId = null;
+    brainFilter = 'all';
+    const r = rootOf(bp.aspectId);
+    if (r) focusNeuron(r.id);
+    haptic('select');
+    renderBrainUI();
+    sheet.rerender();
+  }));
+  $$('[data-bp-open]', body).forEach(b => b.addEventListener('click', () => bpOpen(b.dataset.bpOpen)));
+  $$('[data-bp-toggle]', body).forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.bpToggle;
+    if (bp.toggled.has(id)) bp.toggled.delete(id); else bp.toggled.add(id);
+    haptic('select');
+    sheet.rerender();
+  }));
+  $$('[data-bp-grow]', body).forEach(b => b.addEventListener('click', async () => {
+    const parent = getNeuron(b.dataset.bpGrow);
+    const c = await growThread(parent);
+    if (c && bp) {
+      if (parent && !parent.root) bp.toggled.add(parent.id);
+      sheet.rerender();
+    }
+  }));
+}
+
 ACTIONS['brain-add'] = async () => {
-  let parent = brainSelected ? getNeuron(brainSelected) : null;
+  let parent = null;
+  if (bp && !bp.sheet.closed) parent = bp.neuronId ? getNeuron(bp.neuronId) : rootOf(bp.aspectId);
+  else if (brainSelected) parent = getNeuron(brainSelected);
   if (!parent) {
     const list = activeAspects();
     if (!list.length) { openAspectsManager(); return; }
@@ -3842,14 +4380,9 @@ ACTIONS['brain-add'] = async () => {
       parent = rootOf(list[i].id);
     }
   }
-  if (!parent) return;
-  const title = await promptAlert('Новый нейрон', { placeholder: 'Книга, навык, мысль…', message: `в «${neuronTitle(parent)}»` });
-  if (!title) return;
-  const n = addNeuron({ parentId: parent.id, title });
-  save();
-  haptic('success');
-  renderBrainUI();
-  focusNeuron(n.id, true);
+  const n = await growThread(parent);
+  if (n && !(bp && !bp.sheet.closed)) setTimeout(() => openBrainPanel({ aspectId: n.aspectId, neuronId: parent.root ? null : parent.id }), BIRTH_MS + 200);
+  else if (n && bp) bp.sheet.rerender();
 };
 
 ACTIONS['brain-search'] = () => {
@@ -3883,15 +4416,16 @@ ACTIONS['brain-search'] = () => {
 requestAnimationFrame(brainFrame);
 
 // =====================================================================
-// 7. CANVAS «Холст» — free workspace: cards, arrows, pan & zoom
+// 7. CANVAS «Холст» — pages (boards), resizable cards, arrows, pan & zoom
 // =====================================================================
 const cvViewport = $('#cvViewport');
 const cvStage = $('#cvStage');
 let cvConnect = false;
 let cvSource = null;
-const CV_W = 220;
+let cvHoverWorld = null;
+const CV_DEF_W = 220;
 
-function cvView() { return state.canvas.view; }
+function cvView() { return board().view; }
 function cvApply() {
   const v = cvView();
   cvStage.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.z})`;
@@ -3900,6 +4434,7 @@ function cvApply() {
   cvViewport.style.backgroundPosition = `${v.x}px ${v.y}px`;
 }
 const cvSaveView = debounce(() => save({ silent: true }), 600);
+function touchBoard() { board().updatedAt = Date.now(); }
 
 function cardColor(c) {
   if (c.aspectId && getAspect(c.aspectId)) return aspectColor(getAspect(c.aspectId)).g[1];
@@ -3908,15 +4443,21 @@ function cardColor(c) {
 }
 
 function renderCanvas() {
-  const cards = state.canvas.cards;
-  $('#cv-stats').textContent = cards.length ? `${cards.length} ${plural(cards.length, 'карточка', 'карточки', 'карточек')}` : 'Пустой холст — добавь карточку';
+  const b = board();
+  const cards = b.cards;
+  $('#cv-board-name').textContent = b.name;
+  $('#cv-stats').textContent = `${cards.length ? cards.length + ' ' + plural(cards.length, 'карточка', 'карточки', 'карточек') : 'Пусто — добавь карточку'} · ${state.boards.length} ${plural(state.boards.length, 'страница', 'страницы', 'страниц')}`;
+  cvViewport.classList.toggle('connecting', cvConnect);
+  cvViewport.classList.toggle('has-source', Boolean(cvSource));
   $('#cvCards').innerHTML = cards.map(c => {
     const col = cardColor(c);
     const a = c.aspectId ? getAspect(c.aspectId) : null;
-    return `<div class="cv-card ${cvSource === c.id ? 'source' : ''}" data-card="${c.id}" style="left:${c.x}px;top:${c.y}px;${col ? '--c:' + col : ''}">
+    const w = c.w || CV_DEF_W;
+    return `<div class="cv-card ${c.h ? 'fixed' : ''} ${cvSource === c.id ? 'source' : ''}" data-card="${c.id}" style="left:${c.x}px;top:${c.y}px;width:${w}px;${c.h ? 'height:' + c.h + 'px;' : ''}${col ? '--c:' + col : ''}">
       <div class="cv-title">${esc(c.title || 'Без названия')}</div>
       ${c.body ? `<div class="cv-body">${esc(c.body)}</div>` : ''}
       ${a || c.neuronId ? `<div class="cv-foot">${a ? `<span class="dot" style="--c:${col};width:7px;height:7px"></span>${esc(aspectLabel(a))}` : ''}${c.neuronId ? ` <span style="margin-left:auto;display:flex">${icon('brain', 14)}</span>` : ''}</div>` : ''}
+      <div class="cv-resize" data-resize="${c.id}" aria-label="Изменить размер"></div>
     </div>`;
   }).join('');
   cvApply();
@@ -3926,43 +4467,106 @@ screenRenderers.canvas = renderCanvas;
 
 function cardRect(c) {
   const el = cvStage.querySelector(`[data-card="${c.id}"]`);
-  const h = el ? el.offsetHeight : 90;
-  return { x: c.x, y: c.y, w: CV_W, h, cx: c.x + CV_W / 2, cy: c.y + h / 2 };
+  const w = c.w || CV_DEF_W;
+  const h = c.h || (el ? el.offsetHeight : 96);
+  return { x: c.x, y: c.y, w, h, cx: c.x + w / 2, cy: c.y + h / 2 };
 }
 function anchor(r, tx, ty) {
   const dx = tx - r.cx, dy = ty - r.cy;
-  if (Math.abs(dx) * r.h > Math.abs(dy) * r.w) return { x: dx > 0 ? r.x + r.w : r.x, y: r.cy, dir: [Math.sign(dx), 0] };
-  return { x: r.cx, y: dy > 0 ? r.y + r.h : r.y, dir: [0, Math.sign(dy)] };
+  if (Math.abs(dx) * r.h > Math.abs(dy) * r.w) return { x: dx > 0 ? r.x + r.w : r.x, y: r.cy, dir: [Math.sign(dx) || 1, 0] };
+  return { x: r.cx, y: dy > 0 ? r.y + r.h : r.y, dir: [0, Math.sign(dy) || 1] };
+}
+function edgePath(p1, p2) {
+  const k = Math.max(40, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.4);
+  const d2 = p2.dir || [0, 0];
+  return {
+    d: `M ${p1.x} ${p1.y} C ${p1.x + p1.dir[0] * k} ${p1.y + p1.dir[1] * k}, ${p2.x + d2[0] * k} ${p2.y + d2[1] * k}, ${p2.x} ${p2.y}`,
+    mx: (p1.x + p2.x) / 2 + (p1.dir[0] + d2[0]) * k * 0.375,
+    my: (p1.y + p2.y) / 2 + (p1.dir[1] + d2[1]) * k * 0.375
+  };
 }
 function cvDrawEdges() {
+  const b = board();
   const g = $('#cvEdgesG');
-  g.innerHTML = state.canvas.edges.map(e => {
-    const a = state.canvas.cards.find(c => c.id === e.from);
-    const b = state.canvas.cards.find(c => c.id === e.to);
-    if (!a || !b) return '';
-    const ra = cardRect(a), rb = cardRect(b);
-    const p1 = anchor(ra, rb.cx, rb.cy), p2 = anchor(rb, ra.cx, ra.cy);
-    const k = Math.max(40, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.4);
-    const d = `M ${p1.x} ${p1.y} C ${p1.x + p1.dir[0] * k} ${p1.y + p1.dir[1] * k}, ${p2.x + p2.dir[0] * k} ${p2.y + p2.dir[1] * k}, ${p2.x} ${p2.y}`;
-    const mx = (p1.x + p2.x) / 2 + (p1.dir[0] + p2.dir[0]) * k * 0.375;
-    const my = (p1.y + p2.y) / 2 + (p1.dir[1] + p2.dir[1]) * k * 0.375;
+  let html = b.edges.map(e => {
+    const a = b.cards.find(c => c.id === e.from);
+    const t = b.cards.find(c => c.id === e.to);
+    if (!a || !t) return '';
+    const ra = cardRect(a), rb = cardRect(t);
+    const { d, mx, my } = edgePath(anchor(ra, rb.cx, rb.cy), anchor(rb, ra.cx, ra.cy));
     return `<g data-edge="${e.id}" style="pointer-events:auto;cursor:pointer">
       <path d="${d}" fill="none" stroke="transparent" stroke-width="22" pointer-events="stroke"/>
       <path d="${d}" fill="none" stroke="#8E8E93" stroke-width="2.2" marker-end="url(#cvArrow)" pointer-events="none"/>
       ${e.label ? `<g pointer-events="none"><rect x="${mx - e.label.length * 3.6 - 8}" y="${my - 11}" width="${e.label.length * 7.2 + 16}" height="22" rx="11" fill="${isDark() ? '#2C2C2E' : '#FFFFFF'}"/><text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#8E8E93" font-family="-apple-system, Segoe UI, sans-serif">${esc(e.label)}</text></g>` : ''}
     </g>`;
   }).join('');
+  // live "rubber band" arrow while choosing the target card
+  if (cvConnect && cvSource && cvHoverWorld) {
+    const src = b.cards.find(c => c.id === cvSource);
+    if (src) {
+      const r = cardRect(src);
+      const p1 = anchor(r, cvHoverWorld.x, cvHoverWorld.y);
+      const { d } = edgePath(p1, { x: cvHoverWorld.x, y: cvHoverWorld.y, dir: [0, 0] });
+      const col = isDark() ? '#0A84FF' : '#007AFF';
+      html += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#cvArrowLive)" pointer-events="none" class="cv-live"/>`;
+    }
+  }
+  g.innerHTML = html;
 }
 
 function cvWorldCenter() {
   const v = cvView();
   return { x: (window.innerWidth / 2 - v.x) / v.z, y: (window.innerHeight / 2 - v.y) / v.z };
 }
-function cvFreeSpot(x, y) {
-  let px = Math.round(x - CV_W / 2), py = Math.round(y - 50);
-  let guard = 0;
-  while (state.canvas.cards.some(c => Math.abs(c.x - px) < 60 && Math.abs(c.y - py) < 50) && guard++ < 40) { px += 28; py += 28; }
-  return { x: px, y: py };
+
+// Find a free place for a new card: next to the others, never on top of them
+function cvFindSpot(w, h, nearX, nearY) {
+  const pad = 26;
+  const rects = board().cards.map(cardRect);
+  const free = (x, y) => !rects.some(r => x < r.x + r.w + pad && x + w + pad > r.x && y < r.y + r.h + pad && y + h + pad > r.y);
+  const x0 = Math.round(nearX - w / 2), y0 = Math.round(nearY - h / 2);
+  if (free(x0, y0)) return { x: x0, y: y0 };
+  // candidates: around the last card, then a spiral; prefer a spot that is visible right now
+  const v = cvView();
+  const visible = (x, y) => {
+    const sx = x * v.z + v.x, sy = y * v.z + v.y;
+    return sx >= 8 && sy >= 130 && sx + w * v.z <= window.innerWidth - 8 && sy + h * v.z <= window.innerHeight - 140;
+  };
+  const cands = [];
+  const last = rects[rects.length - 1];
+  if (last) {
+    cands.push([last.x + last.w + pad + 8, last.y], [last.x, last.y + last.h + pad + 8], [last.x - w - pad - 8, last.y], [last.x, last.y - h - pad - 8]);
+  }
+  const step = 60;
+  for (let ring = 1; ring < 90; ring++) {
+    const n = ring * 8;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      cands.push([x0 + Math.cos(a) * ring * step, y0 + Math.sin(a) * ring * step * 0.75]);
+    }
+  }
+  let firstFree = null;
+  for (const [cx, cy] of cands) {
+    const x = Math.round(cx), y = Math.round(cy);
+    if (!free(x, y)) continue;
+    if (visible(x, y)) return { x, y };
+    if (!firstFree) firstFree = { x, y };
+  }
+  if (firstFree) return firstFree;
+  return { x: x0 + 40, y: y0 + 40 };
+}
+// Smoothly bring a world rect into view if it is off-screen
+function cvReveal(x, y, w, h) {
+  const v = cvView();
+  const sx = x * v.z + v.x, sy = y * v.z + v.y, sw = w * v.z, sh = h * v.z;
+  const top = 140, bottom = window.innerHeight - 150, left = 16, right = window.innerWidth - 16;
+  if (sx >= left && sy >= top && sx + sw <= right && sy + sh <= bottom) return;
+  v.x = (window.innerWidth - sw) / 2 - x * v.z;
+  v.y = top + (bottom - top - sh) / 2 - y * v.z;
+  cvStage.style.transition = 'transform 0.5s cubic-bezier(0.32,0.72,0,1)';
+  cvApply();
+  setTimeout(() => { cvStage.style.transition = ''; }, 520);
+  cvSaveView();
 }
 
 function cvZoomAt(z, sx, sy) {
@@ -3976,13 +4580,13 @@ function cvZoomAt(z, sx, sy) {
   cvSaveView();
 }
 function cvFit() {
-  const cards = state.canvas.cards;
+  const cards = board().cards;
   const v = cvView();
   if (!cards.length) { v.x = 40; v.y = 160; v.z = 1; cvApply(); return; }
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   cards.forEach(c => { const r = cardRect(c); x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.w); y2 = Math.max(y2, r.y + r.h); });
   const vw = window.innerWidth, vh = window.innerHeight;
-  const top = 130, bottom = 150;
+  const top = 140, bottom = 150;
   const z = clamp(Math.min((vw - 40) / (x2 - x1), (vh - top - bottom) / (y2 - y1)), 0.25, 1.2);
   v.z = z;
   v.x = (vw - (x2 - x1) * z) / 2 - x1 * z;
@@ -3996,23 +4600,29 @@ function cvFit() {
 function setConnectMode(on) {
   cvConnect = on;
   cvSource = null;
+  cvHoverWorld = null;
   $('#cv-connect-btn').classList.toggle('on', on);
+  $('#cv-connect-btn').innerHTML = on ? `${icon('check', 18, 2.6)}Готово` : `${icon('arrow', 18)}Стрелка`;
   $('#cv-hint').classList.toggle('hidden', !on);
-  $('#cv-hint').textContent = 'Нажми первую карточку';
+  $('#cv-hint').innerHTML = `${icon('arrow', 16, 2.4)} Нажми карточку, откуда пойдёт стрелка`;
   renderCanvas();
 }
 
 // ---------- Pointer interactions ----------
 const cvPointers = new Map();
 let cvDrag = null;
+let cvResize = null;
 let cvPan = null;
 let cvPinch = null;
 let cvRaf = 0;
+function cvScheduleEdges() {
+  if (!cvRaf) cvRaf = requestAnimationFrame(() => { cvRaf = 0; cvDrawEdges(); });
+}
 
 cvViewport.addEventListener('pointerdown', e => {
   cvPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (cvPointers.size === 2) {
-    cvDrag = null; cvPan = null;
+    cvDrag = null; cvPan = null; cvResize = null;
     const p = [...cvPointers.values()];
     const v = cvView();
     const mx = (p[0].x + p[1].x) / 2, my = (p[0].y + p[1].y) / 2;
@@ -4020,25 +4630,38 @@ cvViewport.addEventListener('pointerdown', e => {
     return;
   }
   if (e.target.closest('[data-edge]')) return;
-  const cardEl = e.target.closest('[data-card]');
   try { cvViewport.setPointerCapture(e.pointerId); } catch (err) {}
-  if (cardEl) {
-    const c = state.canvas.cards.find(x => x.id === cardEl.dataset.card);
+  const v = cvView();
+  const rz = e.target.closest('[data-resize]');
+  if (rz && !cvConnect) {
+    const c = board().cards.find(x => x.id === rz.dataset.resize);
     if (!c) return;
-    const v = cvView();
+    const el = rz.closest('[data-card]');
+    cvResize = { c, el, sx: e.clientX, sy: e.clientY, w: c.w || CV_DEF_W, h: c.h || el.offsetHeight };
+    el.classList.add('resizing');
+    haptic('light');
+    return;
+  }
+  const cardEl = e.target.closest('[data-card]');
+  if (cardEl) {
+    const c = board().cards.find(x => x.id === cardEl.dataset.card);
+    if (!c) return;
     cvDrag = { c, el: cardEl, ox: (e.clientX - v.x) / v.z - c.x, oy: (e.clientY - v.y) / v.z - c.y, sx: e.clientX, sy: e.clientY, moved: false };
   } else {
-    const v = cvView();
     cvPan = { sx: e.clientX, sy: e.clientY, vx: v.x, vy: v.y, moved: false };
   }
 });
 cvViewport.addEventListener('pointermove', e => {
+  const v = cvView();
+  if (cvConnect && cvSource) {
+    cvHoverWorld = { x: (e.clientX - v.x) / v.z, y: (e.clientY - v.y) / v.z };
+    cvScheduleEdges();
+  }
   if (!cvPointers.has(e.pointerId)) return;
   cvPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (cvPinch && cvPointers.size === 2) {
     const p = [...cvPointers.values()];
     const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-    const v = cvView();
     const mx = (p[0].x + p[1].x) / 2, my = (p[0].y + p[1].y) / 2;
     v.z = clamp(cvPinch.z * (d / Math.max(8, cvPinch.d)), 0.25, 2.5);
     v.x = mx - cvPinch.wx * v.z;
@@ -4046,17 +4669,26 @@ cvViewport.addEventListener('pointermove', e => {
     cvApply();
     return;
   }
+  if (cvResize) {
+    const r = cvResize;
+    r.c.w = Math.round(clamp(r.w + (e.clientX - r.sx) / v.z, 140, 1200));
+    r.c.h = Math.round(clamp(r.h + (e.clientY - r.sy) / v.z, 70, 1200));
+    r.el.style.width = r.c.w + 'px';
+    r.el.style.height = r.c.h + 'px';
+    r.el.classList.add('fixed');
+    cvScheduleEdges();
+    return;
+  }
   if (cvDrag) {
+    if (cvConnect) return;
     if (!cvDrag.moved && Math.hypot(e.clientX - cvDrag.sx, e.clientY - cvDrag.sy) < 6) return;
     if (!cvDrag.moved) { cvDrag.moved = true; cvDrag.el.classList.add('dragging'); haptic('light'); }
-    const v = cvView();
     cvDrag.c.x = Math.round((e.clientX - v.x) / v.z - cvDrag.ox);
     cvDrag.c.y = Math.round((e.clientY - v.y) / v.z - cvDrag.oy);
     cvDrag.el.style.left = cvDrag.c.x + 'px';
     cvDrag.el.style.top = cvDrag.c.y + 'px';
-    if (!cvRaf) cvRaf = requestAnimationFrame(() => { cvRaf = 0; cvDrawEdges(); });
+    cvScheduleEdges();
   } else if (cvPan) {
-    const v = cvView();
     if (Math.hypot(e.clientX - cvPan.sx, e.clientY - cvPan.sy) > 4) cvPan.moved = true;
     v.x = cvPan.vx + (e.clientX - cvPan.sx);
     v.y = cvPan.vy + (e.clientY - cvPan.sy);
@@ -4066,32 +4698,42 @@ cvViewport.addEventListener('pointermove', e => {
 function cvEnd(e) {
   cvPointers.delete(e.pointerId);
   if (cvPinch) { if (cvPointers.size < 2) { cvPinch = null; cvSaveView(); } return; }
+  if (cvResize) {
+    cvResize.el.classList.remove('resizing');
+    cvResize = null;
+    touchBoard();
+    save();
+    cvDrawEdges();
+    return;
+  }
   if (cvDrag) {
     const d = cvDrag;
     cvDrag = null;
     d.el.classList.remove('dragging');
-    if (d.moved) { save(); cvDrawEdges(); }
+    if (d.moved) { touchBoard(); save(); cvDrawEdges(); }
     else cardTapped(d.c);
   } else if (cvPan) {
     if (cvPan.moved) cvSaveView();
+    else if (cvConnect && cvSource) { cvSource = null; cvHoverWorld = null; $('#cv-hint').innerHTML = `${icon('arrow', 16, 2.4)} Нажми карточку, откуда пойдёт стрелка`; renderCanvas(); }
     cvPan = null;
   }
 }
 cvViewport.addEventListener('pointerup', cvEnd);
 cvViewport.addEventListener('pointercancel', cvEnd);
+cvViewport.addEventListener('pointerleave', () => { if (cvHoverWorld) { cvHoverWorld = null; cvScheduleEdges(); } });
 cvViewport.addEventListener('wheel', e => {
   e.preventDefault();
   if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) cvZoomAt(cvView().z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
   else { const v = cvView(); v.x -= e.deltaX; cvApply(); cvSaveView(); }
 }, { passive: false });
 cvViewport.addEventListener('dblclick', e => {
-  if (e.target.closest('[data-card]') || e.target.closest('[data-edge]')) return;
+  if (e.target.closest('[data-card]') || e.target.closest('[data-edge]') || cvConnect) return;
   const v = cvView();
   newCard((e.clientX - v.x) / v.z, (e.clientY - v.y) / v.z);
 });
 cvViewport.addEventListener('click', e => {
   const ed = e.target.closest('[data-edge]');
-  if (ed) openEdgeEditor(ed.getAttribute('data-edge'));
+  if (ed && !cvConnect) openEdgeEditor(ed.getAttribute('data-edge'));
 });
 
 function cardTapped(c) {
@@ -4099,43 +4741,68 @@ function cardTapped(c) {
     if (!cvSource) {
       cvSource = c.id;
       haptic('select');
-      $('#cv-hint').textContent = 'Теперь — куда ведёт стрелка';
+      $('#cv-hint').innerHTML = `${icon('arrow', 16, 2.4)} Теперь нажми, куда ведёт стрелка`;
       renderCanvas();
       return;
     }
     if (cvSource !== c.id) {
-      if (!state.canvas.edges.some(x => x.from === cvSource && x.to === c.id)) {
-        state.canvas.edges.push({ id: uid('edge'), from: cvSource, to: c.id, label: '' });
+      const b = board();
+      if (!b.edges.some(x => x.from === cvSource && x.to === c.id)) {
+        b.edges.push({ id: uid('edge'), from: cvSource, to: c.id, label: '' });
+        touchBoard();
         save();
         haptic('success');
         toast('Стрелка проведена', '#0A84FF', '↗');
       }
-      setConnectMode(false);
+      // stay in arrow mode: the target becomes the next source — draw chains fast
+      cvSource = c.id;
+      cvHoverWorld = null;
+      $('#cv-hint').innerHTML = `${icon('arrow', 16, 2.4)} Ещё стрелка — или нажми «Готово»`;
+      renderCanvas();
     }
     return;
   }
   openCardEditor(c.id);
 }
 
-async function newCard(x, y) {
-  const pos = cvFreeSpot(x, y);
-  const c = { id: uid('card'), x: pos.x, y: pos.y, title: '', body: '', aspectId: null, color: null, neuronId: null };
+function newCard(x, y) {
+  const c = { id: uid('card'), x: Math.round(x - CV_DEF_W / 2), y: Math.round(y - 50), w: CV_DEF_W, h: null, title: '', body: '', aspectId: null, color: null, neuronId: null, _nearX: x, _nearY: y };
   openCardEditor(null, c);
 }
 
 function openCardEditor(id, draft) {
-  const existing = id ? state.canvas.cards.find(c => c.id === id) : null;
+  const existing = id ? board().cards.find(c => c.id === id) : null;
   const f = existing ? { ...existing } : { ...draft };
   const commit = sheet => {
     f.title = $('#ce-title', sheet.body).value.trim().slice(0, 200);
     f.body = $('#ce-body', sheet.body).value.slice(0, 5000);
     if (!f.title && !f.body) { sheet.close(); return; }
     if (existing) Object.assign(existing, f);
-    else state.canvas.cards.push(f);
+    else {
+      const card = { ...f };
+      delete card._nearX; delete card._nearY;
+      board().cards.push(card);
+      renderCanvas();
+      // place next to existing cards, never on top of them
+      const others = board().cards.filter(x => x.id !== card.id);
+      board().cards = others;
+      const el = cvStage.querySelector(`[data-card="${card.id}"]`);
+      const h = el ? el.offsetHeight : 100;
+      const spot = cvFindSpot(card.w, h, f._nearX !== undefined ? f._nearX : card.x + card.w / 2, f._nearY !== undefined ? f._nearY : card.y + 50);
+      card.x = spot.x;
+      card.y = spot.y;
+      board().cards.push(card);
+      setTimeout(() => cvReveal(card.x, card.y, card.w, h), 60);
+    }
+    touchBoard();
     save();
     sheet.close();
     renderCanvas();
-    if (!existing) haptic('success');
+    if (!existing) {
+      haptic('success');
+      const el = cvStage.querySelector(`[data-card="${f.id}"]`);
+      if (el) { el.classList.add('appear'); setTimeout(() => el.classList.remove('appear'), 700); }
+    }
   };
   openSheet({
     title: existing ? 'Карточка' : 'Новая карточка',
@@ -4154,14 +4821,55 @@ function openCardEditor(id, draft) {
         <div class="group-title">Цвет · аспект</div>
         ${aspectChipsHTML(f.aspectId, 'data-ce-asp', true)}
         <div class="palette card" style="margin-top:12px">${COLOR_KEYS.map(k => `<button type="button" class="swatch ${!f.aspectId && f.color === k ? 'on' : ''}" style="--c:${PALETTE[k].base}" data-ce-color="${k}" aria-label="${PALETTE[k].name}"></button>`).join('')}</div>
+        <div class="group-title">Размер</div>
+        <div class="chips">
+          ${[['S', 180, null], ['M', 220, null], ['L', 300, 200], ['XL', 420, 280]].map(([l, w, h]) => `<button type="button" class="chip ${f.w === w && (f.h || null) === h ? 'on' : ''}" data-ce-size="${w}|${h || ''}">${l}</button>`).join('')}
+          <span class="small muted" style="align-self:center;padding-left:4px">или тяни за уголок карточки</span>
+        </div>
         ${existing ? `
         <div class="list" style="margin-top:22px">
+          <button type="button" class="row" data-ce-move><span class="row-icon" style="background:#0A84FF">${icon('canvas', 18)}</span><div class="row-main"><div class="row-title">Перенести на другую страницу</div></div></button>
           <button type="button" class="row" data-ce-note><span class="row-icon" style="background:#FF9F0A">${icon('notes', 18)}</span><div class="row-main"><div class="row-title">Сохранить как заметку</div></div></button>
           <button type="button" class="row" data-ce-neuron><span class="row-icon" style="background:#5E5CE6">${icon('brain', 18)}</span><div class="row-main"><div class="row-title">${f.neuronId && getNeuron(f.neuronId) ? 'Открыть нейрон' : 'Сделать нейроном'}</div></div></button>
           <button type="button" class="row destructive" data-ce-del><span class="row-icon" style="background:#FF453A">${icon('trash', 18)}</span><div class="row-main"><div class="row-title">Удалить карточку</div></div></button>
         </div>` : ''}`;
       $$('[data-ce-asp]', body).forEach(b => b.addEventListener('click', () => { f.aspectId = b.dataset.ceAsp || null; if (f.aspectId) f.color = null; haptic('select'); sheet.rerender(); }));
       $$('[data-ce-color]', body).forEach(b => b.addEventListener('click', () => { f.color = f.color === b.dataset.ceColor && !f.aspectId ? null : b.dataset.ceColor; f.aspectId = null; haptic('select'); sheet.rerender(); }));
+      $$('[data-ce-size]', body).forEach(b => b.addEventListener('click', () => {
+        const [w, h] = b.dataset.ceSize.split('|');
+        f.w = Number(w);
+        f.h = h ? Number(h) : null;
+        haptic('select');
+        sheet.rerender();
+      }));
+      const mv = $('[data-ce-move]', body);
+      if (mv) mv.addEventListener('click', async () => {
+        const others = state.boards.filter(b => b.id !== board().id);
+        const i = await actionSheet({ title: 'Перенести на страницу', actions: [...others.map(b => ({ label: b.name })), { label: '＋ Новая страница' }] });
+        if (i < 0) return;
+        let target = others[i];
+        if (!target) {
+          const name = await promptAlert('Новая страница', { placeholder: 'Например: План на лето', ok: 'Создать', max: 40 });
+          if (!name) return;
+          target = newBoard(name);
+          state.boards.push(target);
+        }
+        f.title = $('#ce-title', body).value;
+        f.body = $('#ce-body', body).value;
+        Object.assign(existing, f);
+        const src = board();
+        src.cards = src.cards.filter(c => c.id !== existing.id);
+        src.edges = src.edges.filter(e => e.from !== existing.id && e.to !== existing.id);
+        const spot = (() => { const prev = state.activeBoard; state.activeBoard = target.id; const sp = cvFindSpot(existing.w || CV_DEF_W, 120, 160, 260); state.activeBoard = prev; return sp; })();
+        existing.x = spot.x; existing.y = spot.y;
+        target.cards.push(existing);
+        target.updatedAt = Date.now();
+        touchBoard();
+        save();
+        sheet.close();
+        renderCanvas();
+        toast(`Перенесено на «${target.name}»`, '#0A84FF', '→');
+      });
       const nb = $('[data-ce-note]', body);
       if (nb) nb.addEventListener('click', () => {
         const nt = createNote({ title: $('#ce-title', body).value || 'Из холста', body: $('#ce-body', body).value, aspectId: f.aspectId });
@@ -4184,13 +4892,16 @@ function openCardEditor(id, draft) {
         const n = addNeuron({ parentId: parent.id, title: $('#ce-title', body).value || 'Карточка', note: $('#ce-body', body).value });
         f.neuronId = n.id;
         commit(sheet);
+        brainInvalidate();
         toast('Нейрон вырос в мозге', aspectColor(getAspect(n.aspectId)).g[1], '✦');
       });
       const del = $('[data-ce-del]', body);
       if (del) del.addEventListener('click', async () => {
         if (!(await confirmAlert('Удалить карточку?', 'Её стрелки тоже удалятся.'))) return;
-        state.canvas.cards = state.canvas.cards.filter(c => c.id !== existing.id);
-        state.canvas.edges = state.canvas.edges.filter(e => e.from !== existing.id && e.to !== existing.id);
+        const b = board();
+        b.cards = b.cards.filter(c => c.id !== existing.id);
+        b.edges = b.edges.filter(e => e.from !== existing.id && e.to !== existing.id);
+        touchBoard();
         save();
         sheet.close();
         renderCanvas();
@@ -4201,24 +4912,107 @@ function openCardEditor(id, draft) {
 }
 
 function openEdgeEditor(id) {
-  const e = state.canvas.edges.find(x => x.id === id);
+  const b = board();
+  const e = b.edges.find(x => x.id === id);
   if (!e) return;
   actionSheet({
     title: 'Стрелка',
     actions: [
       { label: e.label ? 'Изменить подпись' : 'Подписать', onClick: async () => {
         const v = await promptAlert('Подпись стрелки', { value: e.label, placeholder: 'Например: энергия', ok: 'Сохранить', max: 40 });
-        if (v !== null) { e.label = v; save(); cvDrawEdges(); }
+        if (v !== null) { e.label = v; touchBoard(); save(); cvDrawEdges(); }
       } },
-      { label: 'Развернуть', onClick: () => { const t = e.from; e.from = e.to; e.to = t; save(); cvDrawEdges(); } },
-      { label: 'Удалить стрелку', destructive: true, onClick: () => { state.canvas.edges = state.canvas.edges.filter(x => x.id !== id); save(); cvDrawEdges(); } }
+      { label: 'Развернуть', onClick: () => { const t = e.from; e.from = e.to; e.to = t; touchBoard(); save(); cvDrawEdges(); } },
+      { label: 'Удалить стрелку', destructive: true, onClick: () => { b.edges = b.edges.filter(x => x.id !== id); touchBoard(); save(); cvDrawEdges(); } }
     ]
   });
 }
 
+// ---------- Pages (boards) ----------
+function switchBoard(id) {
+  if (cvConnect) setConnectMode(false);
+  state.activeBoard = id;
+  save({ silent: true });
+  cvStage.style.opacity = '0';
+  setTimeout(() => { renderCanvas(); cvStage.style.opacity = ''; }, 140);
+  haptic('select');
+}
+
+function openBoardsSheet() {
+  openSheet({
+    kind: 'boards',
+    title: 'Страницы холста',
+    size: 'large',
+    live: true,
+    render(body, sheet) {
+      const act = board();
+      const list = [...state.boards].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      body.innerHTML = `
+        <p class="footnote" style="margin:6px 4px 12px">Каждый план — на своей странице. Всё сохраняется само.</p>
+        <div class="list">
+          ${list.map(b => `<div class="row" data-lp="board:${b.id}">
+            <button type="button" class="row-main" style="text-align:left" data-board-open="${b.id}">
+              <div class="row-title" style="${b.id === act.id ? 'font-weight:700' : ''}">${esc(b.name)}</div>
+              <div class="row-sub">${b.cards.length} ${plural(b.cards.length, 'карточка', 'карточки', 'карточек')} · ${esc(relTime(b.updatedAt))}</div>
+            </button>
+            ${b.id === act.id ? `<span class="tint">${icon('check', 20, 2.6)}</span>` : ''}
+            <button type="button" class="circle-btn" style="width:32px;height:32px" data-board-menu="${b.id}" aria-label="Действия">${icon('ellipsis', 18)}</button>
+          </div>`).join('')}
+        </div>
+        <button type="button" class="btn accent block" data-board-new style="margin-top:16px">${icon('plus', 20, 2.6)} Новая страница</button>`;
+      $$('[data-board-open]', body).forEach(b => b.addEventListener('click', () => { switchBoard(b.dataset.boardOpen); sheet.close(); }));
+      $$('[data-board-menu]', body).forEach(b => b.addEventListener('click', () => boardMenu(b.dataset.boardMenu)));
+      $('[data-board-new]', body).addEventListener('click', async () => {
+        const name = await promptAlert('Новая страница', { placeholder: 'Например: План на лето', ok: 'Создать', max: 40 });
+        if (!name) return;
+        const b = newBoard(name);
+        state.boards.push(b);
+        save();
+        sheet.close();
+        switchBoard(b.id);
+        toast(`Страница «${b.name}» создана`, '#0A84FF', '+');
+      });
+    }
+  });
+}
+onLongPress('board', id => boardMenu(id));
+
+function boardMenu(id) {
+  const b = state.boards.find(x => x.id === id);
+  if (!b) return;
+  const acts = [
+    { label: 'Переименовать', onClick: async () => {
+      const v = await promptAlert('Название страницы', { value: b.name, ok: 'Сохранить', max: 40 });
+      if (v) { b.name = v.slice(0, 40); save(); refreshAll(); }
+    } },
+    { label: 'Сделать копию', onClick: () => {
+      const copy = JSON.parse(JSON.stringify(b));
+      const idMap = {};
+      copy.id = uid('board');
+      copy.name = (b.name + ' — копия').slice(0, 40);
+      copy.cards.forEach(c => { const nid = uid('card'); idMap[c.id] = nid; c.id = nid; });
+      copy.edges.forEach(e => { e.id = uid('edge'); e.from = idMap[e.from]; e.to = idMap[e.to]; });
+      copy.createdAt = copy.updatedAt = Date.now();
+      state.boards.push(copy);
+      save();
+      refreshAll();
+      toast('Копия создана', '#0A84FF', '⧉');
+    } }
+  ];
+  if (state.boards.length > 1) acts.push({ label: 'Удалить страницу', destructive: true, onClick: async () => {
+    if (!(await confirmAlert(`Удалить «${b.name}»?`, `${b.cards.length} ${plural(b.cards.length, 'карточка', 'карточки', 'карточек')} и стрелки удалятся. Это нельзя отменить.`))) return;
+    state.boards = state.boards.filter(x => x.id !== id);
+    if (state.activeBoard === id) state.activeBoard = state.boards[0].id;
+    save();
+    refreshAll();
+  } });
+  actionSheet({ title: b.name, actions: acts });
+}
+
+ACTIONS['cv-boards'] = () => openBoardsSheet();
 ACTIONS['cv-add'] = () => { const c = cvWorldCenter(); newCard(c.x, c.y); };
 ACTIONS['cv-connect'] = () => {
-  if (state.canvas.cards.length < 2 && !cvConnect) { toast('Нужно хотя бы две карточки', '#8E8E93', 'i'); return; }
+  if (board().cards.length < 2 && !cvConnect) { toast('Нужно хотя бы две карточки', '#8E8E93', 'i'); return; }
   setConnectMode(!cvConnect);
 };
 ACTIONS['cv-fit'] = () => cvFit();
@@ -4449,7 +5243,8 @@ function openNoteEditor(id) {
         if (!note.aspectId) note.aspectId = n.aspectId;
         draft.aspectId = note.aspectId;
         save();
-        haptic('success');
+        brainInvalidate();
+        hapticPattern('grow');
         toast('Нейрон вырос в мозге', aspectColor(getAspect(n.aspectId)).g[1], '✦');
         sheet.rerender();
       });
@@ -4459,10 +5254,11 @@ function openNoteEditor(id) {
           { label: note.pinned ? 'Открепить' : 'Закрепить', onClick: () => { note.pinned = !note.pinned; save(); } },
           { label: 'Положить на Холст', onClick: () => {
             const c = cvWorldCenter();
-            const pos = cvFreeSpot(c.x, c.y);
-            state.canvas.cards.push({ id: uid('card'), x: pos.x, y: pos.y, title: note.title, body: note.body.slice(0, 5000), aspectId: note.aspectId, color: null, neuronId: note.neuronId });
+            const pos = cvFindSpot(CV_DEF_W, 120, c.x, c.y);
+            board().cards.push({ id: uid('card'), x: pos.x, y: pos.y, w: CV_DEF_W, h: null, title: note.title, body: note.body.slice(0, 5000), aspectId: note.aspectId, color: null, neuronId: note.neuronId });
+            board().updatedAt = Date.now();
             save();
-            toast('Карточка на Холсте', '#0A84FF', '✓');
+            toast(`На странице «${board().name}»`, '#0A84FF', '✓');
           } }
         ];
         if (neuron) acts.push({ label: 'Отвязать от нейрона', onClick: () => { neuron.noteId = null; note.neuronId = null; save(); sheet.rerender(); } });
