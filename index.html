@@ -614,7 +614,8 @@ body.light .cv-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
 .hero-center.no-sub .hero-sub { display: none; }
 
 /* ---------- v2.1: brain panel, gizmo ---------- */
-.sheet.half { height: min(56vh, 560px); }
+.sheet.half { height: min(36vh, 380px); transition: height 0.32s cubic-bezier(0.32,0.72,0,1); }
+.sheet.half.tall { height: min(76vh, 760px); }
 .sheet.half .sheet-head { height: 40px; }
 .sheet-wrap.nonmodal { pointer-events: none; }
 .sheet-wrap.nonmodal .sheet { pointer-events: auto; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5); }
@@ -701,6 +702,23 @@ body.light .gizmo { background: rgba(255, 255, 255, 0.75); }
 .circle-btn.on { background: var(--tint); color: #fff; }
 .circle-btn .lbl-badge { position: absolute; right: -2px; top: -2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--tint); color: #fff; font-size: 10px; font-weight: 800; line-height: 16px; }
 .circle-btn { position: relative; }
+
+/* brain panel: handle that switches compact ↔ tall */
+.bp-size { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 90px; height: 22px; z-index: 5; display: grid; place-items: center; }
+.bp-size span { width: 40px; height: 5px; border-radius: 3px; background: var(--label3); }
+.sheet.half .sheet-grabber { opacity: 0; }
+
+.cv-brain-pill { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-top) + 118px); z-index: 12; display: flex; align-items: center; gap: 10px;
+  padding: 5px 5px 5px 14px; border-radius: 999px; white-space: nowrap; background: var(--material); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+  border: 0.5px solid var(--sep); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; max-width: calc(100vw - 24px); }
+.cv-brain-pill span { overflow: hidden; text-overflow: ellipsis; }
+.cv-brain-pill button { height: 30px; padding: 0 12px; border-radius: 999px; background: #BF5AF2; color: #fff; font-size: 14px; font-weight: 700; flex: none; }
+.cv-brain-pill.hidden { display: none; }
+
+/* dark edges around the brain */
+.brain-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 75% 62% at 50% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 88%, rgba(0,0,0,0.8) 100%); }
+body.light .brain-vignette { display: none; }
   </style>
 </head>
 <body>
@@ -743,6 +761,7 @@ body.light .gizmo { background: rgba(255, 255, 255, 0.75); }
     <!-- ============ Мозг ============ -->
     <section class="screen screen-full" id="scr-brain" data-screen="brain">
       <canvas id="brainCanvas"></canvas>
+      <div class="brain-vignette"></div>
       <div class="overlay-top">
         <div class="overlay-row">
           <div>
@@ -791,6 +810,7 @@ body.light .gizmo { background: rgba(255, 255, 255, 0.75); }
           <div class="hstack" style="gap:8px;flex:none"><button class="circle-btn" data-act="cv-sample-toggle" id="cv-sample-btn" aria-label="Пример холста"><span data-icon="sparkles"></span></button><div class="zoom-pill"><button data-act="cv-zoom-out" aria-label="Уменьшить">−</button><span id="cv-zoom">100%</span><button data-act="cv-zoom-in" aria-label="Увеличить">+</button></div></div>
         </div>
       </div>
+      <div class="cv-brain-pill hidden" id="cv-brain"><span id="cv-brain-name">🧠</span><button type="button" data-act="cv-to-brain">В мозг ↑</button></div>
       <div class="cv-sample-pill hidden" id="cv-sample"><span>✨ Это пример</span><button type="button" data-act="cv-sample-remove">Убрать пример</button></div>
       <div class="hint-pill hidden" id="cv-hint">Нажми карточку, куда провести стрелку</div>
       <div class="cv-toolbar">
@@ -1171,7 +1191,7 @@ document.addEventListener('contextmenu', e => {
 // 1. MODEL: aspects, goals, logs, history, neurons, notes, canvas
 // =====================================================================
 const SCHEMA = 7;
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.7';
 
 const PALETTE = {
   red:    { name: 'Красный',    base: '#FA114F', g: ['#E5004A', '#FF5C93'] },
@@ -1234,7 +1254,7 @@ function createState() {
     createdAt: Date.now(),
     updatedAt: 0,
     onboarded: false,
-    settings: { theme: 'dark', labels: 'all' },
+    settings: { theme: 'dark', labels: 'all', sampleBtn: true },
     aspects: [],
     goals: [],
     logs: [],
@@ -1261,8 +1281,19 @@ let state = createState();
 
 // Active canvas page («Холст»)
 function board() {
+  // the canvas sample is a separate page that lives only while you look at it
+  if (canvasDemo) return canvasDemo;
   if (!state.boards || !state.boards.length) state.boards = [newBoard('Мой холст')];
   return state.boards.find(b => b.id === state.activeBoard) || state.boards[0];
+}
+
+// ---------- Samples: shown instead of your data, never mixed with it, never saved ----------
+let canvasDemo = null;
+let brainDemo = null; // while the brain sample is open: your real aspects / neurons / links
+// what is written to disk and to the cloud — always your own data
+function persistState() {
+  if (!brainDemo) return state;
+  return { ...state, aspects: brainDemo.aspects, neurons: brainDemo.neurons, links: brainDemo.links };
 }
 
 // ---------- Getters ----------
@@ -1287,7 +1318,7 @@ function markFeat(key) {
   if (!state.feats) state.feats = {};
   if (!state.feats[key]) state.feats[key] = Date.now();
 }
-const FEAT_KEYS = ['early', 'night', 'advisor', 'sample-cleared'];
+const FEAT_KEYS = ['early', 'night', 'advisor', 'sample-cleared', 'brainDemo', 'canvasDemo'];
 function aspectLabel(a) {
   if (!a) return 'Без аспекта';
   return a.emoji ? `${a.emoji} ${a.name}` : a.name;
@@ -1442,6 +1473,7 @@ function balance(h, k = today()) {
 
 // ---------- History snapshot + streak ----------
 function recordToday() {
+  if (brainDemo) return;
   const k = today();
   const r = {};
   activeAspects().forEach(a => { r[a.id] = Math.round(aspectValue(a.id, 'day', k).value * 100); });
@@ -1473,6 +1505,7 @@ function isPauseActive() {
 
 // New day: streak survives only if every missed day was paused
 function runRollover() {
+  if (brainDemo) return;
   const t = today();
   let changed = false;
   if (!state.lastActiveDay || state.lastActiveDay < t) {
@@ -1712,6 +1745,7 @@ function sanitizeV7(p) {
   s.settings.theme = ['dark', 'light', 'auto'].includes(theme) ? theme : 'dark';
   const lbl = isObj(p.settings) ? p.settings.labels : null;
   s.settings.labels = ['all', 'main', 'none'].includes(lbl) ? lbl : 'all';
+  s.settings.sampleBtn = !(isObj(p.settings) && p.settings.sampleBtn === false);
   s.lastActiveDay = safeDay(p.lastActiveDay) || today();
   s.lastBackupAt = safeNum(p.lastBackupAt, 0, 0, 1e14);
   s.feats = {};
@@ -1797,6 +1831,7 @@ function sanitizeV7(p) {
     noteId: safeRef(n.noteId),
     color: COLOR_KEYS.includes(n.color) ? n.color : null,
     sample: Boolean(n.sample),
+    off: Array.isArray(n.off) && n.off.length === 3 && n.off.every(v => Number.isFinite(v)) ? n.off.map(v => clamp(Math.round(v * 10) / 10, -4000, 4000)) : null,
     x: safeNum(n.x, 0, -400, 400),
     y: safeNum(n.y, 0, -400, 400),
     z: safeNum(n.z, 0, -400, 400),
@@ -1829,6 +1864,7 @@ function sanitizeV7(p) {
     b.id = uniq(bd.id, 'board');
     b.createdAt = safeNum(bd.createdAt, Date.now(), 0, 1e14);
     b.updatedAt = safeNum(bd.updatedAt, Date.now(), 0, 1e14);
+    b.brainAspect = safeRef(bd.brainAspect);
     b.cards = safeArr(bd.cards, 3000).map(c => ({
       id: uniq(c.id, 'card'),
       x: Math.round(safeNum(c.x, 0, -50000, 50000)),
@@ -2181,7 +2217,7 @@ async function flushCloud() {
   cloud.writing = true;
   cloud.pending = false;
   try {
-    const json = JSON.stringify(state);
+    const json = JSON.stringify(persistState());
     let enc = 'raw';
     let chunks;
     if (canGzip) {
@@ -2229,7 +2265,7 @@ async function flushCloud() {
 // Every user change goes through save(): device copy instantly, cloud after a short pause
 function save(opts = {}) {
   if (!opts.silent) state.updatedAt = Date.now();
-  saveLocal(JSON.stringify(state));
+  saveLocal(JSON.stringify(persistState()));
   if (opts.silent || !canUseCloud() || cloud.readError) return;
   if (!cloud.hydrated) { cloud.pending = true; return; }
   clearTimeout(cloud.timer);
@@ -2260,8 +2296,9 @@ async function hydrateFromCloud() {
     cloud.readError = false;
     cloud.lastError = '';
     if (res.data && (res.data.updatedAt || 0) >= (state.updatedAt || 0) && !(res.migrated && state.updatedAt > 0 && state.aspects.length)) {
+      if (typeof exitAllDemos === 'function') exitAllDemos(true);
       state = res.data;
-      saveLocal(JSON.stringify(state));
+      saveLocal(JSON.stringify(persistState()));
       replaced = true;
       if (res.migrated) save({ immediate: true });
     } else if ((state.updatedAt || 0) > 0 || cloud.pending) {
@@ -2278,7 +2315,7 @@ async function hydrateFromCloud() {
 }
 
 function storageStatus() {
-  const json = JSON.stringify(state);
+  const json = JSON.stringify(persistState());
   return {
     mode: canUseCloud() ? (cloud.readError || cloud.lastError ? 'error' : 'cloud') : 'local',
     bytes: utf8Len(json),
@@ -2338,7 +2375,15 @@ function switchTab(tab) {
     return;
   }
   if (activeTab === 'brain') sheetStack.filter(s => s.opts.kind === 'brain').forEach(s => closeSheet(s));
+  // samples are only for looking: leaving the screen brings your own data back
+  if (activeTab === 'brain' && brainDemo) exitBrainDemo(true);
+  if (activeTab === 'canvas' && canvasDemo) exitCanvasDemo(true);
   activeTab = tab;
+  // the very first visit to an empty brain / canvas opens its sample once
+  if (state.settings.sampleBtn && state.onboarded) {
+    if (tab === 'brain' && !state.feats.brainDemo && !state.neurons.some(n => !n.root)) { markFeat('brainDemo'); save({ silent: true }); setTimeout(() => { if (activeTab === 'brain') enterBrainDemo(); }, 450); }
+    if (tab === 'canvas' && !state.feats.canvasDemo && !board().cards.length) { markFeat('canvasDemo'); save({ silent: true }); setTimeout(() => { if (activeTab === 'canvas') enterCanvasDemo(); }, 350); }
+  }
   $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === tab));
   $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   haptic('select');
@@ -3255,6 +3300,7 @@ function ringCelebrate(aspectId, all) {
 // A toast + haptic when a new award appears
 let knownAwards = null;
 function checkNewAwards() {
+  if (brainDemo || canvasDemo) return;
   const got = earnedAwards();
   if (!knownAwards) { knownAwards = got; return; }
   const fresh = [...got].filter(id => !knownAwards.has(id));
@@ -3694,6 +3740,23 @@ const ripples = Array.from({ length: 16 }, (_, i) => ({ l: Math.floor((i / 16) *
 const pulses = [];
 function spawnPulse(fromId, toId, color) { pulses.push({ fromId, toId, color, t: 0 }); brainDirty = true; }
 
+// Distant stars on an endless sky: they turn with the camera but never come closer
+const skyStars = (() => {
+  const out = [];
+  let seed = 90127;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 1700; i++) {
+    const u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1);
+    const b = Math.pow(rnd(), 2.6);
+    out.push({ d: [Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)], r: 0.45 + b * 1.05, a: 0.2 + b * 0.6, tint: rnd() });
+  }
+  return out;
+})();
+// how much dust to show: plenty for a young brain, less and less as neurons multiply
+function dustAmount() {
+  const n = state.neurons.length;
+  return clamp(1 - (n - 80) / 700, 0.22, 1);
+}
 // Each neuron carries a little cloud of its own dust, so new ones never sit in the dark
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const neuronDustCache = new Map();
@@ -3711,6 +3774,7 @@ function neuronDust(id) {
   return d;
 }
 
+let bgGrad = null, bgGradKey = '';
 const dustLayer = document.createElement('canvas');
 const dustCtx = dustLayer.getContext('2d');
 let dustKey = '';
@@ -3843,9 +3907,10 @@ function brainVisible(n) {
 // to how big it is — thousands of neurons spread out instead of piling up in the middle.
 let layoutKey = '';
 let layoutPos = {};
+let layoutBase = {};
 let brainScale = 1;
 let layoutR = 110;
-function homeDistance() { return Math.max(800, layoutR * 5.6); }
+function homeDistance() { return Math.max(760, layoutR * 4.9); }
 function dustScale() { return Math.max(brainScale, layoutR / 150); }
 function brainLayout() {
   const key = brainVersion + '|' + state.neurons.length;
@@ -3865,7 +3930,11 @@ function brainLayout() {
   const total = state.neurons.filter(n => !n.root).length;
   brainScale = clamp(Math.cbrt(1 + total / 60), 1, 4.5);
   const pos = {};
+  layoutBase = {};
   const place = (n, p, dir, depth) => {
+    // a neuron you moved by hand keeps its offset — and its whole branch moves with it
+    layoutBase[n.id] = p;
+    if (n.off) p = v3.add(p, n.off);
     pos[n.id] = p;
     const list = kids.get(n.id);
     if (!list || depth > 200) return;
@@ -3984,12 +4053,32 @@ function brainFrame(ts) {
     const dc = dustCtx;
     dc.setTransform(dpr, 0, 0, dpr, 0, 0);
     dc.clearRect(0, 0, w, h);
-    // the brain's cloud grows with it
+    // far stars behind everything (dark theme)
+    if (dark) {
+      const skyF = Math.min(w, h) * 0.95;
+      const groups = [[], [], []];
+      skyStars.forEach(st => {
+        const vz = v3.dot(st.d, basis.f);
+        if (vz <= 0.05) return;
+        const sx = VCX + v3.dot(st.d, basis.r) / vz * skyF, sy = VCY - v3.dot(st.d, basis.u) / vz * skyF;
+        if (sx < -4 || sy < -4 || sx > w + 4 || sy > h + 4) return;
+        groups[st.tint < 0.18 ? 1 : st.tint > 0.9 ? 2 : 0].push([sx, sy, st.r, st.a]);
+      });
+      const tints = ['255,255,255', '180,205,255', '255,226,190'];
+      groups.forEach((g2, gi) => g2.forEach(([sx, sy, r, a]) => {
+        dc.fillStyle = `rgba(${tints[gi]},${a.toFixed(2)})`;
+        dc.beginPath(); dc.arc(sx, sy, r, 0, Math.PI * 2); dc.fill();
+      }));
+    }
+    const amt = dustAmount();
+    const step = amt > 0.85 ? 1 : Math.round(1 / amt);
+    // the brain's cloud grows with it — and thins out as neurons multiply
     dustProj = dust.map(d => project(d.x * S, d.y * S, d.z * S));
     (dark ? dustBuckets.dark : dustBuckets.light).forEach(([a, idx]) => {
-      dc.fillStyle = dark ? `rgba(210,220,238,${a})` : `rgba(15,23,42,${a})`;
+      dc.fillStyle = dark ? `rgba(210,220,238,${(a * (0.5 + 0.5 * amt)).toFixed(3)})` : `rgba(15,23,42,${(a * (0.5 + 0.5 * amt)).toFixed(3)})`;
       dc.beginPath();
       idx.forEach(i => {
+        if (step > 1 && i % step) return;
         const p = dustProj[i];
         if (p.p <= 0) return;
         const r = dust[i].s * Math.min(2.4, p.p);
@@ -3999,7 +4088,7 @@ function brainFrame(ts) {
       dc.fill();
     });
     dc.lineWidth = 0.55;
-    dc.strokeStyle = dark ? 'rgba(186,202,228,0.07)' : 'rgba(15,23,42,0.1)';
+    dc.strokeStyle = dark ? `rgba(186,202,228,${(0.07 * amt).toFixed(3)})` : `rgba(15,23,42,${(0.1 * amt).toFixed(3)})`;
     dc.beginPath();
     dustLinks.forEach(([a, b]) => {
       const pa = dustProj[a], pb = dustProj[b];
@@ -4011,8 +4100,9 @@ function brainFrame(ts) {
 
     // dust around every neuron (capped for very large brains)
     const nonRoot = state.neurons.filter(n => !n.root && !neuronBirths.has(n.id));
-    const every = Math.max(1, Math.ceil(nonRoot.length / 320));
-    dc.fillStyle = dark ? 'rgba(220,228,245,0.26)' : 'rgba(15,23,42,0.24)';
+    const every = Math.max(1, Math.ceil(nonRoot.length / 160));
+    const perNeuron = nonRoot.length < 60 ? 7 : nonRoot.length < 200 ? 4 : 2;
+    dc.fillStyle = dark ? `rgba(220,228,245,${(0.26 * (0.4 + 0.6 * amt)).toFixed(3)})` : `rgba(15,23,42,${(0.24 * (0.4 + 0.6 * amt)).toFixed(3)})`;
     dc.beginPath();
     for (let i = 0; i < nonRoot.length; i += every) {
       const n = nonRoot[i];
@@ -4020,7 +4110,7 @@ function brainFrame(ts) {
       if (!d) continue;
       const f = brainVisible(n) ? 1 : 0;
       if (!f) continue;
-      neuronDust(n.id).forEach(([ox, oy, oz, , s]) => {
+      neuronDust(n.id).slice(0, perNeuron).forEach(([ox, oy, oz, , s]) => {
         const p = project(d.x + ox, d.y + oy, d.z + oz);
         if (p.p <= 0) return;
         const r = s * Math.min(2.2, p.p);
@@ -4057,7 +4147,8 @@ function brainFrame(ts) {
     state.neurons.forEach(n => { if (n.parentId && !neuronBirths.has(n.id)) { if (!byParent.has(n.parentId)) byParent.set(n.parentId, []); byParent.get(n.parentId).push(n); } });
     dc.lineWidth = 0.6;
     byParent.forEach(kids => {
-      if (kids.length < 2) return;
+      // big families would turn the sibling web into a scribble
+      if (kids.length < 2 || kids.length > 12) return;
       const col = neuronColor(kids[0]).g[1];
       const vis = brainVisible(kids[0]);
       dc.strokeStyle = rgba(col, vis ? (dark ? 0.2 : 0.26) : 0.04);
@@ -4075,7 +4166,18 @@ function brainFrame(ts) {
 
   const ctx = bctx;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = dark ? '#000000' : '#F2F2F7';
+  // deep background: a faint glow behind the brain fading to pure black at the edges
+  if (dark) {
+    const gk = w + 'x' + h + 'x' + Math.round(cy);
+    if (bgGradKey !== gk) {
+      bgGradKey = gk;
+      bgGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) * 0.62);
+      bgGrad.addColorStop(0, '#0d0f1c');
+      bgGrad.addColorStop(0.45, '#05060b');
+      bgGrad.addColorStop(1, '#000000');
+    }
+    ctx.fillStyle = bgGrad;
+  } else ctx.fillStyle = '#F2F2F7';
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(dustLayer, 0, 0, w, h);
 
@@ -4585,10 +4687,14 @@ function renderBrainUI() {
   if (!camPlaced) { brainLayout(); placeHomeCamera(); camPlaced = true; }
   const all = state.neurons.filter(n => !n.root && !n.sample);
   const lit = all.filter(n => n.lit).length;
-  const smp = state.neurons.some(n => n.sample);
-  $('#brain-stats').textContent = `${all.length} ${plural(all.length, 'нейрон', 'нейрона', 'нейронов')} · ${lit} ${plural(lit, 'освоен', 'освоено', 'освоено')}${smp ? ' · + пример' : ''}`;
-  $('#brain-sample').classList.toggle('hidden', !smp);
-  $('#brain-sample-btn').classList.toggle('on', smp);
+  const legacy = !brainDemo && state.neurons.some(n => n.sample);
+  $('#brain-stats').textContent = brainDemo ? `Пример · ${all.length} нейронов · твои данные отложены` : `${all.length} ${plural(all.length, 'нейрон', 'нейрона', 'нейронов')} · ${lit} ${plural(lit, 'освоен', 'освоено', 'освоено')}`;
+  const pill = $('#brain-sample');
+  pill.classList.toggle('hidden', !brainDemo && !legacy);
+  pill.querySelector('span').textContent = brainDemo ? '✨ Это пример' : '✨ Старый пример';
+  pill.querySelector('button').textContent = brainDemo ? 'Выйти' : 'Убрать';
+  $('#brain-sample-btn').classList.toggle('on', Boolean(brainDemo));
+  $('#brain-sample-btn').classList.toggle('hidden', !state.settings.sampleBtn && !brainDemo);
   $('#brain-labels-btn').classList.toggle('on', ((state.settings && state.settings.labels) || 'all') !== 'all');
   const aspects = state.aspects.filter(a => !a.archived || state.neurons.some(n => n.aspectId === a.id && !n.root));
   $('#brain-filters').innerHTML = `<button type="button" class="chip ${brainFilter === 'all' ? 'on' : ''}" data-brain-filter="all">Все</button>` +
@@ -4620,7 +4726,16 @@ document.addEventListener('click', e => {
 // 1 finger — move (like the canvas) · 2 fingers — orbit by dragging, twist to roll, pinch to fly in.
 // All three work at once and always around what is under your fingers.
 const bPointers = new Map();
-let bGesture = null, bMoved = false, bLastTap = 0, bDownAt = 0;
+let bGesture = null, bMoved = false, bLastTap = 0, bDownAt = 0, bGrabTimer = 0, bDownXY = { x: 0, y: 0 };
+function neuronAt(mx, my) {
+  let hit = null, best = 26;
+  brainProj.forEach(it => {
+    if (it.p <= 0 || !brainVisible(it.n)) return;
+    const d = Math.hypot(it.sx - mx, it.sy - my) - (it.n.root ? 6 : 0);
+    if (d < best) { best = d; hit = it.n; }
+  });
+  return hit;
+}
 function bLocal(p) { const r = brainCanvas.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top }; }
 function bTwo() {
   const [a, b] = [...bPointers.values()].map(bLocal);
@@ -4639,12 +4754,32 @@ function bStartGesture() {
 }
 brainCanvas.addEventListener('pointerdown', e => {
   bPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (bPointers.size === 1) bDownXY = { x: e.clientX, y: e.clientY };
   try { brainCanvas.setPointerCapture(e.pointerId); } catch (err) {}
   camStop();
   brainDragging = true;
-  if (bPointers.size === 1) { bMoved = false; bDownAt = performance.now(); }
-  else bMoved = true;
+  clearTimeout(bGrabTimer);
+  if (bPointers.size === 1) {
+    bMoved = false; bDownAt = performance.now();
+    // hold a neuron ~0.4 s → pick it up and move it (its branch follows)
+    const lp = bLocal({ x: e.clientX, y: e.clientY });
+    const hit = neuronAt(lp.x, lp.y);
+    if (hit) {
+      bGrabTimer = setTimeout(() => {
+        if (bPointers.size !== 1 || bMoved || !bGesture) return;
+        const it = brainProj.find(x => x.n.id === hit.id);
+        if (!it) return;
+        bMoved = true;
+        bGesture = { kind: 'drag', id: hit.id, depth: it.z, t: performance.now() };
+        brainSelected = hit.id;
+        hapticPattern('pop');
+        brainDirty = true;
+        toast('Тяни — нейрон и его ветка переедут', neuronColor(hit).g[1], '✋');
+      }, 420);
+    }
+  } else bMoved = true;
   bStartGesture();
+  if (bGesture && bPointers.size === 1 && bGesture.kind === 'pan') bGesture.grabCandidate = true;
   if (!brainHintHidden) { brainHintHidden = true; $('#brain-hint').style.opacity = '0'; }
 });
 brainCanvas.addEventListener('pointermove', e => {
@@ -4654,7 +4789,20 @@ brainCanvas.addEventListener('pointermove', e => {
   const now = performance.now();
   const dtm = Math.max(1, now - bGesture.t) / 16.67;
   bGesture.t = now;
+  if (bGesture.kind === 'drag' && bPointers.size === 1) {
+    const p = bLocal([...bPointers.values()][0]);
+    const n = getNeuron(bGesture.id);
+    const base = layoutBase[bGesture.id];
+    if (n && base) {
+      const w = screenToWorld(p.x, p.y, bGesture.depth);
+      n.off = v3.sub(w, base).map(v => Math.round(v * 10) / 10);
+      layoutKey = '';
+      brainDirty = true;
+    }
+    return;
+  }
   if (bGesture.kind === 'pan' && bPointers.size === 1) {
+    if (Math.hypot(e.clientX - bDownXY.x, e.clientY - bDownXY.y) > 6) clearTimeout(bGrabTimer);
     const p = bLocal([...bPointers.values()][0]);
     const dx = p.x - bGesture.x, dy = p.y - bGesture.y;
     if (Math.abs(p.x - bGesture.x) + Math.abs(p.y - bGesture.y) > 0 && (bMoved || Math.hypot(dx, dy) > 4)) bMoved = true;
@@ -4694,6 +4842,18 @@ brainCanvas.addEventListener('pointermove', e => {
   }
 });
 function brainPointerEnd(e, cancel) {
+  clearTimeout(bGrabTimer);
+  if (bGesture && bGesture.kind === 'drag') {
+    bPointers.delete(e.pointerId);
+    brainDragging = bPointers.size > 0;
+    bGesture = null;
+    haptic('light');
+    if (!brainDemo) save();
+    dustKey = '';
+    brainDirty = true;
+    if (bp && !bp.sheet.closed) bp.sheet.rerender();
+    return;
+  }
   const tap = !cancel && bPointers.size === 1 && !bMoved && performance.now() - bDownAt < 600;
   bPointers.delete(e.pointerId);
   if (bPointers.size) {
@@ -4771,6 +4931,7 @@ function birthNeuron(n) {
 // A full form for a new thread: name, description, where it grows from, colour, status,
 // links to any neurons and an optional note — everything at once.
 function growThread(parent) {
+  if (brainDemo) { demoBlocked('brain'); return Promise.resolve(null); }
   if (!parent) return Promise.resolve(null);
   return new Promise(resolve => {
     let done = false;
@@ -4880,8 +5041,8 @@ function openBrainPanel({ aspectId, neuronId = null }) {
     bp.sheet.body.scrollTop = 0;
     return;
   }
-  bp = { aspectId, neuronId, toggled: new Set(), sheet: null };
-  viewCyT = 0.31;
+  bp = { aspectId, neuronId, toggled: new Set(), sheet: null, tall: false };
+  viewCyT = 0.4;
   setTimeout(positionGizmo, 30);
   bp.sheet = openSheet({
     kind: 'brain',
@@ -4895,6 +5056,24 @@ function openBrainPanel({ aspectId, neuronId = null }) {
     onClose: () => { viewCyT = 0.56; bp = null; brainFilter = 'all'; brainSelected = null; brainDirty = true; renderBrainUI(); setTimeout(positionGizmo, 30); },
     render: renderBrainPanel
   });
+  // compact by default (about a third of the screen) — tap the handle to make it tall and back
+  const panel = bp.sheet.panel;
+  const tog = document.createElement('button');
+  tog.type = 'button';
+  tog.className = 'bp-size';
+  tog.setAttribute('aria-label', 'Выше / ниже');
+  tog.innerHTML = '<span></span>';
+  panel.appendChild(tog);
+  tog.addEventListener('click', e => { e.stopPropagation(); bpSetTall(!bp.tall); });
+  panel.addEventListener('focusin', e => { if (bp && !bp.tall && e.target.matches('input, textarea')) bpSetTall(true); });
+}
+function bpSetTall(on) {
+  if (!bp || bp.sheet.closed) return;
+  bp.tall = on;
+  bp.sheet.panel.classList.toggle('tall', on);
+  viewCyT = on ? 0.2 : 0.4;
+  haptic('select');
+  setTimeout(positionGizmo, 360);
 }
 
 function bpBack() {
@@ -4975,7 +5154,12 @@ function renderBrainPanel(body, sheet) {
         <div class="row-main"><div class="bp-title">${esc(a.name)}</div><div class="row-sub">${all.length} ${plural(all.length, 'нейрон', 'нейрона', 'нейронов')} · ${lit} ${plural(lit, 'освоен', 'освоено', 'освоено')}</div></div>
         <button type="button" class="pill-btn bp-grow" data-bp-grow="${root ? root.id : ''}">${icon('plus', 18, 2.6)}Нить</button>
       </div>
-      ${rows.length ? `<div class="list bp-tree">${rows.join('')}</div>` : `<div class="card empty"><div class="empty-ico">🌱</div><div class="empty-title">Пока пусто</div><div class="empty-sub">Вырасти первую нить — книгу, навык или мысль</div></div>`}`;
+      ${rows.length ? `<div class="list bp-tree">${rows.join('')}</div>` : `<div class="card empty"><div class="empty-ico">🌱</div><div class="empty-title">Пока пусто</div><div class="empty-sub">Вырасти первую нить — книгу, навык или мысль</div></div>`}
+      <div class="list" style="margin-top:14px">
+        <button type="button" class="row" data-bp-tocanvas><span class="row-icon" style="background:#0A84FF">${icon('canvas', 17)}</span><div class="row-main"><div class="row-title">Открыть на холсте</div><div class="row-sub">Все нити «${esc(a.name)}» — карточками и стрелками. Правки вернёшь в мозг</div></div><span class="chev">${icon('chevron', 16)}</span></button>
+        ${state.neurons.some(x => x.aspectId === a.id && x.off) ? `<button type="button" class="row" data-bp-relayout><span class="row-icon" style="background:#8E8E93">↺</span><div class="row-main"><div class="row-title">Разложить заново</div><div class="row-sub">Вернуть все перемещённые нейроны аспекта на места</div></div></button>` : ''}
+      </div>
+      <p class="footnote" style="margin:10px 4px 0">Удержи нейрон в мозге и тяни — он переедет вместе с веткой.</p>`;
   } else {
     // ----- detail mode -----
     const path = neuronPath(n);
@@ -5023,7 +5207,8 @@ function renderBrainPanel(body, sheet) {
         <button type="button" class="row tinted" data-bp-link><span class="row-icon" style="background:linear-gradient(135deg,#FA114F,#0A84FF)">${icon('link', 17)}</span><div class="row-main"><div class="row-title">Связать с нейроном</div><div class="row-sub">из любого аспекта</div></div></button>
         <button type="button" class="row tinted" data-bp-suggest><span class="row-icon" style="background:linear-gradient(135deg,#BF5AF2,#FF9F0A)">${icon('sparkles', 17)}</span><div class="row-main"><div class="row-title">Предложить связи</div><div class="row-sub">${getGeminiKey() ? 'ИИ Gemini' : 'Умный подбор на устройстве'}</div></div></button>
       </div>
-      <button type="button" class="btn danger block" data-bp-del style="margin-top:20px">Удалить нейрон</button>
+      ${n.off ? `<button type="button" class="btn block" data-bp-home style="margin-top:20px">↺ Вернуть на место</button>` : ''}
+      <button type="button" class="btn danger block" data-bp-del style="margin-top:${n.off ? 10 : 20}px">Удалить нейрон</button>
       <p class="footnote">Нити удалённого нейрона не пропадут — перейдут к «${esc(parent ? neuronTitle(parent) : a.name)}».</p>`;
 
     const t = $('#bp-title', body);
@@ -5108,6 +5293,25 @@ function renderBrainPanel(body, sheet) {
     haptic('select');
     sheet.rerender();
   }));
+  const tc = $('[data-bp-tocanvas]', body);
+  if (tc) tc.addEventListener('click', () => { if (brainDemo) { demoBlocked('brain'); return; } aspectToCanvas(bp.aspectId); });
+  const rl = $('[data-bp-relayout]', body);
+  if (rl) rl.addEventListener('click', () => {
+    state.neurons.forEach(x => { if (x.aspectId === bp.aspectId) x.off = null; });
+    layoutKey = ''; brainDirty = true; dustKey = '';
+    if (!brainDemo) save();
+    haptic('medium');
+    sheet.rerender();
+  });
+  const hm = $('[data-bp-home]', body);
+  if (hm) hm.addEventListener('click', () => {
+    const x = getNeuron(bp.neuronId);
+    if (x) x.off = null;
+    layoutKey = ''; brainDirty = true; dustKey = '';
+    if (!brainDemo) save();
+    haptic('medium');
+    sheet.rerender();
+  });
   $$('[data-bp-grow]', body).forEach(b => b.addEventListener('click', async () => {
     const parent = getNeuron(b.dataset.bpGrow);
     const c = await growThread(parent);
@@ -5288,6 +5492,7 @@ function openLinkSuggestions(focusId = null) {
 ACTIONS['brain-links'] = () => openLinkSuggestions(null);
 
 ACTIONS['brain-add'] = async () => {
+  if (brainDemo) { demoBlocked('brain'); return; }
   let parent = null;
   if (bp && !bp.sheet.closed) parent = bp.neuronId ? getNeuron(bp.neuronId) : rootOf(bp.aspectId);
   else if (brainSelected) parent = getNeuron(brainSelected);
@@ -5349,76 +5554,120 @@ ACTIONS['brain-labels'] = async () => {
   renderBrainUI();
 };
 
-// ---------- Sample brain: small threads in every aspect, removable and returnable ----------
-// [title, lit, description, colour, children]
-const BRAIN_SAMPLE = {
-  love: [['Свидания', true, '', null, [['Пикник на крыше', false, 'Летом, на закате'], ['Кино под открытым небом', true]]], ['Язык любви', true, 'Слова, время, забота — что важно нам двоим']],
-  family: [['Традиции', true, '', null, [['Воскресный ужин', true], ['Семейный альбом', false]]], ['Родители', true, 'Звонить по средам']],
-  home: [['Уют', true, '', null, [['Растения', true], ['Свет в спальне', false]]], ['Ремонт кухни', false, 'Смета, сроки']],
-  work: [['Навыки', true, '', null, [['Переговоры', true, 'Сначала слушать, потом предлагать', null, [['Скрипт звонка', false]]], ['Выступления', false]]], ['Проект года', true, '', 'yellow']],
-  sport: [['Бег', true, '', null, [['5 км без остановки', true, 'Пульс до 150'], ['Полумарафон', false]]], ['Растяжка', true, '10 минут утром']],
-  health: [['Сон', true, '', null, [['Ложиться до 23:30', true], ['Без экрана перед сном', false]]], ['Питание', false, 'Меньше сахара']],
-  growth: [['Книги', true, '', null, [['Атомные привычки', true, 'Правило двух минут', null, [['Трекер привычек', true]]], ['Думай медленно', false]]], ['Английский', true, '15 минут в день', 'cyan']],
-  money: [['Подушка', true, '', null, [['3 месяца', true], ['6 месяцев', false]]], ['Инвестиции', false, 'Разобраться в индексных фондах']],
-  friends: [['Встречи', true, '', null, [['Настолки по пятницам', true], ['Поход летом', false]]], ['Новые знакомства', false]],
-  hobby: [['Фото', true, '', null, [['Композиция', true], ['Ночная съёмка', false]]], ['Гитара', false]],
-  mind: [['Медитация', true, '', null, [['10 минут утром', true], ['Ретрит', false]]], ['Благодарности', true, 'Три за день']],
-  _: [['Первая идея', true, 'Тап — открыть, «+» — вырастить нить', null, [['Что уже знаю', true], ['Что хочу узнать', false]]], ['План', false]]
-};
+// ---------- Old flagged sample (versions 2.4–2.5 put it into real data) ----------
 function hasBrainSample() { return state.neurons.some(n => n.sample); }
-function addBrainSample() {
-  const firsts = [];
-  let t = Date.now();
-  const grow = (parent, list) => list.forEach(([title, lit, note, color, kids]) => {
-    const n = addNeuron({ parentId: parent.id, title, note: note || '', lit, color: color || null });
-    if (!n) return;
-    n.sample = true;
-    n.createdAt = t++;
-    if (kids) grow(n, kids);
-    return n;
-  });
-  activeAspects().forEach(a => {
-    const root = rootOf(a.id);
-    if (!root) return;
-    const before = state.neurons.length;
-    grow(root, BRAIN_SAMPLE[a.presetKey] || BRAIN_SAMPLE._);
-    const first = state.neurons[before];
-    if (first) firsts.push(first);
-  });
-  // cross links between neighbouring aspects show how different areas connect
-  for (let i = 0; i + 1 < firsts.length; i++) {
-    const l = addLink(firsts[i].id, firsts[i + 1].id, 'me', 'пример связи');
-    if (l) l.sample = true;
-  }
-  brainInvalidate();
-}
 function removeBrainSample() {
-  // deepest first: anything you grew from a sample neuron moves up and stays
   const list = state.neurons.filter(n => n.sample).sort((a, b) => neuronDepth(b) - neuronDepth(a));
   list.forEach(n => deleteNeuron(n.id));
   state.links = (state.links || []).filter(l => !l.sample);
   if (brainSelected && !getNeuron(brainSelected)) brainSelected = null;
   brainInvalidate();
 }
-function toggleBrainSample() {
+
+// ---------- Sample brain: a separate, beautiful brain shown INSTEAD of yours ----------
+// Your aspects, neurons and links are put aside untouched and come back on exit; nothing of
+// the sample is ever saved (persistState() always writes your own data).
+const DEMO_ASPECTS = [
+  ['sport', 'Спорт', '💪', 'lime'], ['growth', 'Развитие', '📚', 'purple'], ['work', 'Работа', '💼', 'cyan'],
+  ['love', 'Отношения', '❤️', 'pink'], ['money', 'Финансы', '💰', 'yellow'], ['mind', 'Разум', '🧘', 'orange']
+];
+// [title, lit, description, colour, children]
+const DEMO_TREE = {
+  sport: [
+    ['Бег', true, 'Три раза в неделю', null, [['5 км', true, 'Без остановки, пульс до 150'], ['10 км', true, '', null, [['Полумарафон', false, 'Весной', null, [['Марафон', false, 'Мечта', 'yellow']]]]], ['Интервалы', false]]],
+    ['Зал', true, '', null, [['Жим 80 кг', true], ['Подтягивания ×15', true], ['Становая тяга', false]]],
+    ['Растяжка', true, '', null, [['Йога утром', true], ['Шпагат', false]]]
+  ],
+  growth: [
+    ['Книги', true, '', null, [['Атомные привычки', true, 'Маленькие шаги каждый день', null, [['Правило 2 минут', true], ['Среда сильнее воли', true]]], ['Думай медленно', true, '', null, [['Система 1 и 2', true]]], ['Сапиенс', false]]],
+    ['Английский', true, '', null, [['B1', true], ['Разговорный клуб', true], ['B2', false]]],
+    ['Программирование', true, '', null, [['Python', true, '', null, [['Скрипты', true], ['Телеграм-боты', false]]]]]
+  ],
+  work: [
+    ['Навыки', true, '', null, [['Переговоры', true, 'Сначала слушать', null, [['Скрипт звонка', true], ['Возражения', false]]], ['Выступления', false]]],
+    ['Проекты', true, '', null, [['Запуск продукта', true], ['Партнёры', true, '', null, [['Встречи по средам', true]]]]],
+    ['Карьера', false, '', null, [['Повышение', false]]]
+  ],
+  love: [
+    ['Свидания', true, '', null, [['Кино на крыше', true], ['Поездка к морю', false]]],
+    ['Семья', true, '', null, [['Воскресный ужин', true], ['Звонить родителям', true]]],
+    ['Друзья', true, '', null, [['Настолки', true], ['Поход летом', false]]]
+  ],
+  money: [
+    ['Подушка', true, '', null, [['3 месяца', true], ['6 месяцев', false]]],
+    ['Инвестиции', true, '', null, [['Индексные фонды', true, '', null, [['Ребалансировка', false]]], ['Облигации', false]]],
+    ['Бюджет', true, 'Каждое воскресенье']
+  ],
+  mind: [
+    ['Сон', true, '', null, [['До 23:30', true], ['Без экрана', false]]],
+    ['Медитация', true, '', null, [['10 минут утром', true], ['Ретрит', false]]],
+    ['Питание', true, '', null, [['Меньше сахара', true], ['Вода 2 л', true]]]
+  ]
+};
+const DEMO_LINKS = [['Бег', 'До 23:30'], ['Атомные привычки', 'Медитация'], ['Переговоры', 'Разговорный клуб'], ['Скрипты', 'Индексные фонды'], ['Воскресный ужин', 'Меньше сахара'], ['Встречи по средам', 'Выступления'], ['Йога утром', '10 минут утром']];
+function buildDemoBrain() {
+  state.aspects = DEMO_ASPECTS.map(([key, name, emoji, color], i) => ({ id: 'demo-asp-' + i, name, emoji, color, presetKey: key, archived: false, createdAt: 1 }));
+  state.neurons = [];
+  state.links = [];
+  let t = 1;
+  state.aspects.forEach(a => {
+    const root = ensureRoot(a) || rootOf(a.id);
+    const grow = (parent, list) => list.forEach(([title, lit, note, color, kids]) => {
+      const n = addNeuron({ parentId: parent.id, title, note: note || '', lit, color: color || null });
+      if (!n) return;
+      n.createdAt = t++;
+      if (kids) grow(n, kids);
+    });
+    if (root) grow(root, DEMO_TREE[a.presetKey] || []);
+  });
+  const byTitle = title => state.neurons.find(n => n.title === title);
+  DEMO_LINKS.forEach(([x, y]) => { const A = byTitle(x), B = byTitle(y); if (A && B) addLink(A.id, B.id, 'me', 'пример связи'); });
+}
+function enterBrainDemo() {
+  if (brainDemo) return;
   const p = sheetStack.find(s => s.opts.kind === 'brain');
   if (p) closeSheet(p);
-  if (hasBrainSample()) {
-    removeBrainSample();
-    haptic('medium');
-    toast('Пример убран · вернуть — ✨ вверху', '#BF5AF2', '✓');
-  } else {
-    if (!activeAspects().length) { openAspectsManager(); return; }
-    addBrainSample();
-    hapticPattern('grow');
-    toast('Пример добавлен — твои нейроны на месте', '#BF5AF2', '✨');
-  }
-  save();
+  brainDemo = { aspects: state.aspects, neurons: state.neurons, links: state.links };
+  buildDemoBrain();
+  brainSelected = null;
+  brainFilter = 'all';
+  layoutKey = '';
+  brainInvalidate();
+  brainLayout();
+  placeHomeCamera();
+  hapticPattern('grow');
   renderBrainUI();
-  resetBrainCamera();
 }
-ACTIONS['brain-sample'] = () => toggleBrainSample();
-ACTIONS['brain-sample-remove'] = () => toggleBrainSample();
+function exitBrainDemo(quiet) {
+  if (!brainDemo) return;
+  const p = sheetStack.find(s => s.opts.kind === 'brain');
+  if (p) closeSheet(p);
+  state.aspects = brainDemo.aspects;
+  state.neurons = brainDemo.neurons;
+  state.links = brainDemo.links;
+  brainDemo = null;
+  brainSelected = null;
+  brainFilter = 'all';
+  layoutKey = '';
+  brainInvalidate();
+  brainLayout();
+  placeHomeCamera();
+  if (!quiet) { haptic('medium'); renderBrainUI(); }
+}
+// state is about to be replaced (cloud / restore): drop the samples without restoring anything
+function exitAllDemos(drop) {
+  if (drop) { brainDemo = null; canvasDemo = null; layoutKey = ''; return; }
+  exitBrainDemo(true);
+  canvasDemo = null;
+}
+function demoBlocked(where) {
+  confirmAlert('Это пример', 'Он только показывает возможности и не сохраняется. Выйти и добавить своё?', 'Выйти из примера', false).then(ok => { if (!ok) return; if (where === 'canvas') exitCanvasDemo(); else exitBrainDemo(); });
+}
+ACTIONS['brain-sample'] = () => { if (brainDemo) exitBrainDemo(); else enterBrainDemo(); };
+ACTIONS['brain-sample-remove'] = () => {
+  if (brainDemo) { exitBrainDemo(); return; }
+  if (hasBrainSample()) { removeBrainSample(); save(); haptic('medium'); renderBrainUI(); }
+};
 
 // =====================================================================
 // 7. CANVAS «Холст» — pages (boards), resizable cards, arrows, pan & zoom
@@ -5451,12 +5700,19 @@ function renderCanvas() {
   const b = board();
   const cards = b.cards;
   $('#cv-board-name').textContent = b.name;
+  const ba = !canvasDemo && getAspect(b.brainAspect);
+  $('#cv-brain').classList.toggle('hidden', !ba);
+  if (ba) $('#cv-brain-name').textContent = `🧠 Связано с «${ba.name}»`;
   $('#cv-stats').textContent = `${cards.length ? cards.length + ' ' + plural(cards.length, 'карточка', 'карточки', 'карточек') : 'Пусто — добавь карточку'} · ${state.boards.length} ${plural(state.boards.length, 'страница', 'страницы', 'страниц')}`;
   cvViewport.classList.toggle('connecting', cvConnect);
   cvViewport.classList.toggle('has-source', Boolean(cvSource));
-  const hasSample = cards.some(c => c.sample);
-  $('#cv-sample').classList.toggle('hidden', !hasSample || cvConnect);
-  $('#cv-sample-btn').classList.toggle('on', hasSample);
+  const hasSample = !canvasDemo && cards.some(c => c.sample);
+  const pill = $('#cv-sample');
+  pill.classList.toggle('hidden', (!hasSample && !canvasDemo) || cvConnect);
+  pill.querySelector('span').textContent = canvasDemo ? '✨ Это пример' : '✨ Старый пример';
+  pill.querySelector('button').textContent = canvasDemo ? 'Выйти' : 'Убрать пример';
+  $('#cv-sample-btn').classList.toggle('on', Boolean(canvasDemo));
+  $('#cv-sample-btn').classList.toggle('hidden', !state.settings.sampleBtn && !canvasDemo);
   $('#cvCards').innerHTML = cards.map(c => {
     const col = cardColor(c);
     const a = c.aspectId ? getAspect(c.aspectId) : null;
@@ -5788,6 +6044,7 @@ function cardTapped(c) {
 }
 
 function newCard(x, y) {
+  if (canvasDemo) { demoBlocked('canvas'); return; }
   const c = { id: uid('card'), x: Math.round(x - CV_DEF_W / 2), y: Math.round(y - 50), w: CV_DEF_W, h: null, title: '', body: '', aspectId: null, color: null, neuronId: null, _nearX: x, _nearY: y };
   openCardEditor(null, c);
 }
@@ -5894,6 +6151,7 @@ function openCardEditor(id, draft) {
       });
       const nb = $('[data-ce-note]', body);
       if (nb) nb.addEventListener('click', () => {
+        if (canvasDemo) { sheet.close(); demoBlocked('canvas'); return; }
         const nt = createNote({ title: $('#ce-title', body).value || 'Из холста', body: $('#ce-body', body).value, aspectId: f.aspectId });
         save();
         toast('Заметка создана', '#FF9F0A', '✎');
@@ -5902,6 +6160,7 @@ function openCardEditor(id, draft) {
       });
       const nr = $('[data-ce-neuron]', body);
       if (nr) nr.addEventListener('click', async () => {
+        if (canvasDemo) { sheet.close(); demoBlocked('canvas'); return; }
         if (f.neuronId && getNeuron(f.neuronId)) {
           const nid = f.neuronId;
           commit(sheet);
@@ -6017,21 +6276,26 @@ function removeSample() {
     checkNewAwards();
   }, 260);
 }
-ACTIONS['cv-sample-remove'] = () => removeSample();
-ACTIONS['cv-sample-toggle'] = () => {
+ACTIONS['cv-sample-remove'] = () => { if (canvasDemo) exitCanvasDemo(); else removeSample(); };
+// The canvas sample is its own temporary page: your pages are not touched or shown mixed
+function enterCanvasDemo() {
+  if (canvasDemo) return;
   if (cvConnect) setConnectMode(false);
-  const b = board();
-  if (b.cards.some(c => c.sample)) { removeSample(); return; }
-  b._viewBeforeSample = { ...b.view };
-  const before = new Set(b.cards.map(c => c.id));
+  const b = newBoard('Пример холста');
   addSampleTo(b);
-  touchBoard();
-  save();
-  renderCanvas();
+  b.cards.forEach(c => { delete c.sample; });
+  canvasDemo = b;
   haptic('medium');
-  toast('Пример на холсте — твои карточки на месте', '#0A84FF', '✨');
-  setTimeout(() => cvFit(b.cards.filter(c => !before.has(c.id))), 60);
-};
+  renderCanvas();
+  setTimeout(() => cvFit(), 60);
+}
+function exitCanvasDemo(quiet) {
+  if (!canvasDemo) return;
+  if (cvConnect) setConnectMode(false);
+  canvasDemo = null;
+  if (!quiet) { haptic('medium'); renderCanvas(); }
+}
+ACTIONS['cv-sample-toggle'] = () => { if (canvasDemo) exitCanvasDemo(); else enterCanvasDemo(); };
 
 // ---------- Pages (boards) ----------
 function switchBoard(id) {
@@ -6065,9 +6329,11 @@ function openBoardsSheet() {
           </div>`).join('')}
         </div>
         <button type="button" class="btn accent block" data-board-new style="margin-top:16px">${icon('plus', 20, 2.6)} Новая страница</button>
-        <p class="footnote" style="margin:12px 4px 0">Пример возможностей — кнопка ✨ рядом с масштабом. Твои карточки он не трогает.</p>`;
+        <button type="button" class="btn block" data-board-brain style="margin-top:10px">🧠 Отправить эту страницу в мозг</button>
+        <p class="footnote" style="margin:12px 4px 0">Карточки станут нейронами, стрелки — нитями. Ничего в мозге не удаляется.</p>`;
       $$('[data-board-open]', body).forEach(b => b.addEventListener('click', () => { switchBoard(b.dataset.boardOpen); sheet.close(); }));
       $$('[data-board-menu]', body).forEach(b => b.addEventListener('click', () => boardMenu(b.dataset.boardMenu)));
+      $('[data-board-brain]', body).addEventListener('click', () => { sheet.close(); setTimeout(canvasToBrain, 300); });
       $('[data-board-new]', body).addEventListener('click', async () => {
         const name = await promptAlert('Новая страница', { placeholder: 'Например: План на лето', ok: 'Создать', max: 40 });
         if (!name) return;
@@ -6115,7 +6381,7 @@ function boardMenu(id) {
   actionSheet({ title: b.name, actions: acts });
 }
 
-ACTIONS['cv-boards'] = () => openBoardsSheet();
+ACTIONS['cv-boards'] = () => { if (canvasDemo) exitCanvasDemo(); openBoardsSheet(); };
 ACTIONS['cv-add'] = () => { const c = cvWorldCenter(); newCard(c.x, c.y); };
 ACTIONS['cv-connect'] = () => {
   if (board().cards.length < 2 && !cvConnect) { toast('Нужно хотя бы две карточки', '#8E8E93', 'i'); return; }
@@ -6124,6 +6390,153 @@ ACTIONS['cv-connect'] = () => {
 ACTIONS['cv-fit'] = () => cvFit();
 ACTIONS['cv-zoom-in'] = () => cvZoomAt(cvView().z * 1.2, window.innerWidth / 2, window.innerHeight / 2);
 ACTIONS['cv-zoom-out'] = () => cvZoomAt(cvView().z / 1.2, window.innerWidth / 2, window.innerHeight / 2);
+
+// =====================================================================
+// BRAIN ⇄ CANVAS: an aspect's whole tree as cards and arrows, and back
+// =====================================================================
+const BC_GX = 300, BC_GY = 22;
+function bcCardHeight(n) { return 64 + Math.min(5, Math.ceil(String(n.note || '').length / 30)) * 18; }
+function bcArrowExists(b, from, to) { return b.edges.some(e => (e.from === from && e.to === to) || (e.from === to && e.to === from)); }
+
+function aspectToCanvas(aspectId) {
+  const a = getAspect(aspectId);
+  const root = rootOf(aspectId);
+  if (!a || !root) return;
+  let b = state.boards.find(x => x.brainAspect === aspectId);
+  const fresh = !b;
+  if (!b) { b = newBoard('🧠 ' + a.name); b.brainAspect = aspectId; state.boards.push(b); }
+  const cardOf = new Map(b.cards.filter(c => c.neuronId).map(c => [c.neuronId, c]));
+  // mind-map layout: depth → column, leaves stacked top to bottom
+  const placed = {};
+  let cursor = 0;
+  const lay = (n, depth, guard) => {
+    const kids = childrenOf(n.id).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
+    if (!kids.length || guard > 60) { placed[n.id] = { x: depth * BC_GX, y: cursor }; cursor += bcCardHeight(n) + BC_GY; return placed[n.id].y; }
+    const ys = kids.map(k => lay(k, depth + 1, guard + 1));
+    placed[n.id] = { x: depth * BC_GX, y: Math.round((ys[0] + ys[ys.length - 1]) / 2) };
+    return placed[n.id].y;
+  };
+  lay(root, 0, 0);
+  // where new cards go on a page that already has your layout: to the right of everything
+  let shiftX = 0;
+  if (!fresh && b.cards.length) shiftX = Math.max(...b.cards.map(c => c.x + (c.w || CV_DEF_W))) + 200;
+  const tree = [root];
+  for (let i = 0; i < tree.length && i < 5000; i++) tree.push(...childrenOf(tree[i].id));
+  let added = 0, updated = 0;
+  tree.forEach(n => {
+    const title = neuronTitle(n).slice(0, 200);
+    const body = String(n.note || '').slice(0, 5000);
+    const color = n.color || a.color;
+    let c = cardOf.get(n.id);
+    if (c) {
+      if (c.title !== title || c.body !== body) updated++;
+      Object.assign(c, { title, body, color });
+    } else {
+      const par = n.parentId ? cardOf.get(n.parentId) : null;
+      const pos = placed[n.id] || { x: 0, y: 0 };
+      let x = pos.x + shiftX, y = pos.y;
+      // next to its parent card if that one is already on the page
+      if (!fresh && par) {
+        x = par.x + BC_GX;
+        const sib = b.cards.filter(k => Math.abs(k.x - x) < 40 && k.y >= par.y - 400);
+        y = sib.length ? Math.max(...sib.map(k => k.y + 120)) : par.y;
+      }
+      c = { id: uid('card'), x: Math.round(x), y: Math.round(y), w: n.root ? 260 : 220, h: null, title, body, aspectId: null, color, neuronId: n.id };
+      b.cards.push(c);
+      cardOf.set(n.id, c);
+      added++;
+    }
+  });
+  tree.forEach(n => {
+    if (n.root || !n.parentId) return;
+    const pc = cardOf.get(n.parentId), cc = cardOf.get(n.id);
+    if (pc && cc && !bcArrowExists(b, pc.id, cc.id)) b.edges.push({ id: uid('edge'), from: pc.id, to: cc.id, label: '', style: n.lit ? 'solid' : 'dash', head: 'end', color: null });
+  });
+  // cross links → two-headed dotted arrows
+  (state.links || []).forEach(l => {
+    const A = cardOf.get(l.a), B = cardOf.get(l.b);
+    if (A && B && !bcArrowExists(b, A.id, B.id)) b.edges.push({ id: uid('edge'), from: A.id, to: B.id, label: '', style: 'dot', head: 'both', color: 'purple' });
+  });
+  b.updatedAt = Date.now();
+  state.activeBoard = b.id;
+  save();
+  switchTab('canvas');
+  renderCanvas();
+  setTimeout(() => cvFit(), 80);
+  hapticPattern('pop');
+  toast(fresh ? `«${a.name}» на холсте · ${added} карточек` : `Холст обновлён: +${added}, изменено ${updated}`, aspectColor(a).g[1], '🗺');
+}
+
+// Back to the brain: text and colour of linked cards update their neurons, new cards become
+// new neurons (under the card an arrow comes from), arrows can move a neuron to a new parent,
+// two-headed or dotted arrows become links. Nothing in the brain is ever deleted from here.
+async function canvasToBrain() {
+  if (canvasDemo) { demoBlocked('canvas'); return; }
+  const b = board();
+  let a = getAspect(b.brainAspect);
+  if (!a) {
+    const list = activeAspects();
+    if (!list.length) { openAspectsManager(); return; }
+    const i = await actionSheet({ title: 'В какой аспект мозга?', actions: list.map(x => ({ label: aspectLabel(x) })) });
+    if (i < 0) return;
+    a = list[i];
+    b.brainAspect = a.id;
+  }
+  const root = rootOf(a.id) || ensureRoot(a);
+  const card = id => b.cards.find(c => c.id === id);
+  const isTree = e => e.style !== 'dot' && e.head !== 'both' && e.head !== 'none';
+  const nOf = c => (c && c.neuronId && getNeuron(c.neuronId)) || null;
+  let created = 0, changed = 0, moved = 0, linked = 0;
+  // 1) update neurons from their cards
+  b.cards.forEach(c => {
+    const n = nOf(c);
+    if (!n) return;
+    const title = (c.title || '').trim() || String(c.body || '').split('\n')[0].trim().slice(0, 200);
+    if (!n.root && title && title !== n.title) { n.title = title; changed++; }
+    if (!n.root && String(c.body || '') !== String(n.note || '')) { n.note = String(c.body || '').slice(0, 20000); changed++; }
+    if (!n.root && c.color && PALETTE[c.color] && c.color !== n.color && c.color !== a.color) { n.color = c.color; changed++; }
+  });
+  // 2) new cards → neurons, following arrows from cards that already are neurons
+  let progress = true, guard = 0;
+  while (progress && guard++ < 200) {
+    progress = false;
+    b.cards.forEach(c => {
+      if (nOf(c)) return;
+      const inc = b.edges.find(e => isTree(e) && e.to === c.id && nOf(card(e.from)));
+      if (!inc) return;
+      const parent = nOf(card(inc.from));
+      const title = (c.title || '').trim() || String(c.body || '').split('\n')[0].trim().slice(0, 200) || 'Нейрон';
+      const n = addNeuron({ parentId: parent.id, title, note: String(c.body || ''), lit: inc.style !== 'dash', color: c.color && c.color !== a.color ? c.color : null });
+      if (n) { c.neuronId = n.id; created++; progress = true; }
+    });
+  }
+  // cards with no arrow into them grow from the aspect itself
+  b.cards.forEach(c => {
+    if (nOf(c) || !((c.title || '').trim() || (c.body || '').trim())) return;
+    const n = addNeuron({ parentId: root.id, title: (c.title || '').trim() || String(c.body).split('\n')[0].slice(0, 200), note: String(c.body || ''), lit: true, color: c.color && c.color !== a.color ? c.color : null });
+    if (n) { c.neuronId = n.id; created++; }
+  });
+  // 3) arrows: re-parent (no loops) and links
+  b.edges.forEach(e => {
+    const A = nOf(card(e.from)), B = nOf(card(e.to));
+    if (!A || !B || A.id === B.id) return;
+    if (isTree(e)) {
+      if (B.root || B.parentId === A.id) return;
+      if (neuronPath(A).some(x => x.id === B.id)) return; // would make a loop
+      if (B.aspectId !== A.aspectId) { if (addLink(A.id, B.id, 'me')) linked++; return; }
+      B.parentId = A.id; moved++;
+    } else if (addLink(A.id, B.id, 'me')) linked++;
+  });
+  b.updatedAt = Date.now();
+  brainInvalidate();
+  save();
+  renderCanvas();
+  hapticPattern('grow');
+  const parts = [created && `+${created} новых`, changed && `изменено ${changed}`, moved && `перенесено ${moved}`, linked && `связей +${linked}`].filter(Boolean);
+  const ok = await confirmAlert('Мозг обновлён', parts.length ? parts.join(' · ') : 'Всё уже совпадает', 'Открыть мозг', false);
+  if (ok) { switchTab('brain'); setTimeout(() => { const r = rootOf(a.id); if (r) focusNeuron(r.id, true); }, 300); }
+}
+ACTIONS['cv-to-brain'] = () => canvasToBrain();
 
 // =====================================================================
 // 8. NOTES — iOS Notes-like list + full-screen editor, linked to neurons
@@ -6592,6 +7005,7 @@ function openSettings() {
         <div class="group-title">Оформление</div>
         <div class="list">
           <button type="button" class="row" data-act="theme"><span class="row-icon" style="background:#5E5CE6">${icon('moon', 17)}</span><div class="row-main"><div class="row-title">Тема</div></div><span class="row-val">${themeL}</span><span class="chev">${icon('chevron', 16)}</span></button>
+          <button type="button" class="row" data-act="toggle-sample-btn"><span class="row-icon" style="background:linear-gradient(135deg,#BF5AF2,#0A84FF)">${icon('sparkles', 17)}</span><div class="row-main"><div class="row-title">Кнопка «Пример» ✨</div><div class="row-sub">В мозге и на холсте</div></div><span class="switch ${state.settings.sampleBtn ? 'on' : ''}"></span></button>
         </div>
         <div class="group-title">Данные</div>
         <div class="list">
@@ -6764,7 +7178,7 @@ ACTIONS.theme = () => {
 // ---------- Storage & backup ----------
 ACTIONS.storage = () => openStorageSheet();
 function buildBackup(pretty) {
-  const payload = { ...state, app: 'life-atlas', exportedAt: new Date().toISOString() };
+  const payload = { ...persistState(), app: 'life-atlas', exportedAt: new Date().toISOString() };
   return pretty ? JSON.stringify(payload, null, 1) : JSON.stringify(payload);
 }
 function markBackup() {
@@ -6905,6 +7319,7 @@ async function restoreFromText(raw) {
   const ok = await confirmAlert('Восстановить из бэкапа?', `Текущие данные заменятся: ${data.aspects.length} аспектов, ${data.neurons.filter(n => !n.root).length} нейронов, ${data.notes.length} заметок.`, 'Восстановить', false);
   if (!ok) return;
   // Strict sanitizing already happened in normalizeAny: a foreign file cannot inject code or a key
+  exitAllDemos(true);
   state = data;
   knownAwards = null;
   state.onboarded = true;
@@ -6936,6 +7351,14 @@ ACTIONS.privacy = () => openSheet({
 });
 
 ACTIONS['replay-hello'] = () => { closeAllSheets(); setTimeout(() => startOnboarding(true), 350); };
+
+ACTIONS['toggle-sample-btn'] = () => {
+  state.settings.sampleBtn = !state.settings.sampleBtn;
+  haptic('select');
+  save();
+  refreshAll();
+  toast(state.settings.sampleBtn ? 'Кнопка «Пример» снова на экранах' : 'Кнопка «Пример» скрыта — вернуть можно здесь', '#BF5AF2', '✨');
+};
 
 // =====================================================================
 // 11. ONBOARDING — «Привет» like the first iPhone launch + aspects choice
@@ -7078,14 +7501,6 @@ function finishOnboarding(keys) {
     });
   }
   state.onboarded = true;
-  // a brand-new canvas starts with a small sample (one tap removes it)
-  const b0 = state.boards[0];
-  if (b0 && state.boards.length === 1 && !b0.cards.length && !(state.feats || {})['sample-cleared']) {
-    addSampleTo(b0);
-    b0.view = { x: 46, y: 200, z: 0.74 };
-  }
-  // and the brain starts with a few small threads to show what 3D can do
-  if (!state.neurons.some(n => !n.root)) addBrainSample();
   recordToday();
   save({ immediate: true });
   haptic('success');
