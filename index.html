@@ -888,6 +888,145 @@ body.light .intro-ok { background: #000; color: #fff; }
 .brain-hint { top: calc(var(--safe-top) + 156px); z-index: 9; }
 .cv-brain-pill:not(.hidden) ~ .hint-pill { top: calc(var(--safe-top) + 166px); }
 #toast { z-index: 340; }
+
+/* ===== iOS 26 menu (replaces the old action sheet) ===== */
+.menu-wrap { background: rgba(0,0,0,0) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: background 0.25s; }
+.menu-wrap.open { background: rgba(0,0,0,0.18) !important; }
+.ios-menu { position: fixed; padding: 8px 0; border-radius: 30px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03)), rgba(52,52,58,0.62);
+  -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%);
+  box-shadow: inset 0 0.75px 0 rgba(255,255,255,0.32), inset 0 0 0 0.5px rgba(255,255,255,0.1), 0 18px 50px rgba(0,0,0,0.45);
+  transform: scale(0.72); opacity: 0; transition: transform 0.38s cubic-bezier(0.32, 1.25, 0.5, 1), opacity 0.18s; }
+.menu-wrap.open .ios-menu { transform: none; opacity: 1; }
+body.light .ios-menu { background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.45)), rgba(240,240,244,0.6); box-shadow: inset 0 0.75px 0 #fff, 0 18px 50px rgba(0,0,0,0.18); }
+.im-title { padding: 8px 22px 10px; font-size: 13px; line-height: 1.3; color: var(--label2); }
+.im-item { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 50px; padding: 8px 22px; text-align: left; color: var(--label); font-size: 17px; line-height: 1.25; border-radius: 0; transition: background 0.12s; }
+.im-item:active { background: rgba(255,255,255,0.1); }
+body.light .im-item:active { background: rgba(0,0,0,0.06); }
+.im-ic { width: 24px; flex: none; display: grid; place-items: center; color: var(--label); }
+.im-item.destructive, .im-item.destructive .im-ic { color: #FF453A; }
+@media (prefers-reduced-motion: reduce) { .ios-menu { transition: opacity 0.15s; transform: none; } }
+
+/* ===== Tab bar like Telegram on iOS 26: a glass capsule with a lens bubble under the active tab ===== */
+.tabbar { height: 64px; border-radius: 32px; overflow: visible; }
+.tab-lens { top: -3px !important; bottom: -3px !important; border-radius: 30px !important;
+  background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05)) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(170%) brightness(1.15); backdrop-filter: blur(6px) saturate(170%) brightness(1.15);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.12), 0 6px 18px rgba(0,0,0,0.35) !important; }
+/* a thin rainbow rim, like light bending at the edge of glass */
+.tab-lens::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: conic-gradient(from 200deg, rgba(255,80,160,0.75), rgba(255,200,90,0.55), rgba(120,255,200,0.5), rgba(90,170,255,0.75), rgba(200,120,255,0.6), rgba(255,80,160,0.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.55; }
+.tabbar.scrubbing .tab-lens { transform-origin: center; }
+.tabbar.scrubbing .tab-lens::before { opacity: 0.9; }
+.tab.active { color: #fff !important; }
+.tab.active svg { filter: drop-shadow(0 0 6px rgba(255,255,255,0.25)); }
+body.light .tab.active { color: #000 !important; }
+
+/* ===== 3.9b: Telegram iOS 26 tab bar physics ===== */
+.tabbar { transform: scaleX(var(--stretch, 1)); transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.tabbar.scrubbing { transition: none; }
+/* at rest: a quiet dark pill inside the bar */
+.tab-lens { top: 6px !important; bottom: 6px !important; border-radius: 26px !important;
+  background: rgba(255,255,255,0.09) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.14) !important;
+  transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1), width 0.42s cubic-bezier(0.32, 0.72, 0, 1), background 0.35s ease, box-shadow 0.35s ease !important; }
+.tab-lens::before { opacity: 0 !important; transition: opacity 0.3s ease; }
+body.light .tab-lens { background: rgba(0,0,0,0.06) !important; box-shadow: none !important; }
+/* finger on the bar: a clear glass bubble, bigger than the bar, with a rainbow rim */
+.tabbar.pressing .tab-lens { background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03)) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(180%) brightness(1.2); backdrop-filter: blur(2px) saturate(180%) brightness(1.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -1px 0 rgba(255,255,255,0.18), 0 8px 22px rgba(0,0,0,0.4) !important;
+  transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.3s ease, background 0.15s, box-shadow 0.15s !important; }
+.tabbar.pressing .tab-lens::before { opacity: 0.85 !important; transition: opacity 0.12s; }
+body.light .tabbar.pressing .tab-lens { background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.25)) !important; box-shadow: inset 0 1px 0 #fff, 0 8px 22px rgba(0,0,0,0.18) !important; }
+/* the icons under the bubble get magnified */
+.tab > span:first-child { display: block; transform: scale(var(--mag, 1)); transition: transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1); transform-origin: 50% 70%; }
+.tabbar.scrubbing .tab > span:first-child { transition: transform 0.08s linear; }
+.tab.active, body.light .tab.active { color: var(--accent) !important; }
+body.light .tab.active { color: var(--tint) !important; }
+.tab.active svg { filter: none !important; }
+/* the chosen icon plays its own little move when the lens lands */
+.tab.pop > span:first-child svg { animation: tab-pop 0.62s cubic-bezier(0.3, 1.3, 0.5, 1); transform-origin: 50% 50%; }
+.tab.pop[data-tab="home"] > span:first-child svg { animation: tab-spin 0.7s cubic-bezier(0.3, 1.25, 0.5, 1); }
+.tab.pop[data-tab="brain"] > span:first-child svg { animation: tab-beat 0.62s ease; }
+.tab.pop[data-tab="canvas"] > span:first-child svg { animation: tab-wiggle 0.6s ease; }
+.tab.pop[data-tab="advisor"] > span:first-child svg { animation: tab-twinkle 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+@keyframes tab-pop { 0% { transform: scale(1); } 30% { transform: scale(1.22) rotate(-6deg); } 60% { transform: scale(0.94) rotate(3deg); } 100% { transform: none; } }
+@keyframes tab-spin { 0% { transform: rotate(-120deg) scale(0.85); } 70% { transform: rotate(12deg) scale(1.08); } 100% { transform: none; } }
+@keyframes tab-beat { 0%, 100% { transform: none; } 20% { transform: scale(1.18); } 40% { transform: scale(0.96); } 60% { transform: scale(1.1); } }
+@keyframes tab-wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-12deg) scale(1.1); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-4deg); } }
+@keyframes tab-twinkle { 0% { transform: rotate(-30deg) scale(0.7); opacity: 0.6; } 60% { transform: rotate(10deg) scale(1.2); opacity: 1; } 100% { transform: none; } }
+
+/* ===== 3.9b: iOS 26 menu — fixed width, grows from what you pressed, slide-to-pick ===== */
+.menu-wrap { -webkit-backdrop-filter: blur(0px) !important; backdrop-filter: blur(0px) !important; transition: background 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease !important; opacity: 1 !important; }
+.menu-wrap.open { background: rgba(0,0,0,0.22) !important; -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; }
+.ios-menu { padding: 0; border-radius: 26px; display: flex; flex-direction: column;
+  transform: scale(0.18); opacity: 0; filter: blur(8px);
+  transition: transform 0.5s cubic-bezier(0.25, 1.35, 0.45, 1), opacity 0.16s ease, filter 0.28s ease; }
+.menu-wrap.open .ios-menu { transform: none; opacity: 1; filter: none; }
+.menu-wrap.closing .ios-menu { transform: scale(0.4); opacity: 0; filter: blur(6px); transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease, filter 0.2s; }
+.im-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 7px; overscroll-behavior: contain; }
+.ios-menu .im-item { opacity: 0; transform: translateY(-4px); transition: opacity 0.25s ease 0.06s, transform 0.35s ease 0.04s, background 0.12s; }
+.menu-wrap.open .ios-menu .im-item { opacity: 1; transform: none; }
+.im-title { padding: 9px 14px 7px; font-size: 13px; line-height: 1.3; color: var(--label2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.im-item { gap: 13px; min-height: 46px; padding: 9px 14px; border-radius: 18px; font-size: 16px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.im-item:active { background: transparent; }
+.im-item.hot { background: rgba(255,255,255,0.13) !important; }
+body.light .im-item.hot { background: rgba(0,0,0,0.07) !important; }
+.im-item.destructive.hot { background: rgba(255,69,58,0.16) !important; }
+.im-tx { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.im-ic { width: 22px; }
+
+/* ===== 3.9b: iOS 26 alerts — glass card, text on the left, capsule buttons ===== */
+.alert-wrap:not(.menu-wrap) { background: rgba(0,0,0,0.32); transition: opacity 0.25s ease; }
+.alert { width: min(320px, calc(100vw - 44px)); border-radius: 34px; overflow: hidden; text-align: left;
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03)), rgba(44,44,50,0.72);
+  -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%);
+  box-shadow: inset 0 0.75px 0 rgba(255,255,255,0.3), inset 0 0 0 0.5px rgba(255,255,255,0.08), 0 24px 60px rgba(0,0,0,0.5);
+  transform: scale(0.86); filter: blur(4px); transition: transform 0.45s cubic-bezier(0.25, 1.35, 0.45, 1), filter 0.25s ease; }
+.alert-wrap.open .alert { transform: none; filter: none; }
+.alert-wrap.closing .alert { transform: scale(0.92); transition: transform 0.22s ease; }
+body.light .alert { background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.6)), rgba(242,242,247,0.7); box-shadow: inset 0 0.75px 0 #fff, 0 24px 60px rgba(0,0,0,0.2); }
+.alert-body { padding: 22px 22px 6px; }
+.alert-title { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.alert-msg { font-size: 15px; margin-top: 6px; color: var(--label2); opacity: 1; line-height: 1.38; overflow-wrap: anywhere; }
+.alert-input { margin-top: 14px; height: 46px; border-radius: 16px; border: 0; padding: 0 16px; font-size: 16px;
+  background: rgba(255,255,255,0.09); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.1); }
+.alert-input:focus { box-shadow: inset 0 0 0 1.5px var(--tint); }
+body.light .alert-input { background: rgba(0,0,0,0.06); box-shadow: none; }
+.alert-btns { display: grid; gap: 10px; padding: 16px 18px 18px; border-top: 0 !important; }
+.alert-btns button, .alert-btns.vertical button + button, .alert-btns button + button { border: 0 !important; }
+.alert-btns button { height: 50px; border-radius: 25px; font-size: 17px; font-weight: 600; color: var(--label);
+  background: rgba(255,255,255,0.12); box-shadow: inset 0 0.75px 0 rgba(255,255,255,0.18);
+  transition: transform 0.2s cubic-bezier(0.34, 1.5, 0.64, 1), background 0.15s; }
+.alert-btns button:active { transform: scale(0.95); background: rgba(255,255,255,0.2); }
+body.light .alert-btns button { background: rgba(0,0,0,0.07); box-shadow: none; }
+.alert-btns button.bold { background: var(--tint); color: #fff; box-shadow: inset 0 0.75px 0 rgba(255,255,255,0.35); }
+.alert-btns button.destructive { background: rgba(255,69,58,0.18); color: #FF453A; }
+body.light .alert-btns button.destructive { background: rgba(255,59,48,0.12); color: #FF3B30; }
+.im-title { display: block !important; -webkit-line-clamp: unset; }
+.im-title > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ===== 4.1: swipe a note left → «Скрыть» / «Удалить» ===== */
+.swipe-row { position: relative; overflow: hidden; touch-action: pan-y; background: var(--bg2); }
+.swipe-row + .swipe-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: var(--sep); z-index: 2; }
+.swipe-row > .note-row { position: relative; z-index: 1; background: var(--bg2); will-change: transform; }
+body:not(.light) .sheet .swipe-row, body:not(.light) .sheet .swipe-row > .note-row { background: var(--bg3); }
+.swipe-acts { position: absolute; top: 0; bottom: 0; right: 0; width: 156px; display: flex; gap: 6px; padding: 6px 8px 6px 6px; align-items: stretch; opacity: 0; transition: opacity 0.18s; }
+.swipe-row.sw-on .swipe-acts { opacity: 1; }
+.swipe-acts button { flex: 1; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #fff; transition: transform 0.2s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.swipe-acts button:active { transform: scale(0.92); }
+.swipe-acts .sw-hide { background: #636366; }
+.swipe-acts .sw-del { background: #FF3B30; }
+.empty-tap { display: block; width: 100%; transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1), background 0.15s; }
+.empty-tap:active { transform: scale(0.97); background: var(--bg3); }
+.empty-tap .empty-ico { display: inline-block; animation: empty-nudge 2.6s ease-in-out 0.8s infinite; }
+@keyframes empty-nudge { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-12deg) scale(1.1); } 86% { transform: rotate(8deg); } }
+/* menu items always start at the left edge */
+.im-item { justify-content: flex-start !important; text-align: left !important; }
+.im-tx { display: block !important; text-align: left !important; max-height: 2.5em; line-height: 1.25; overflow: hidden; -webkit-line-clamp: unset; }
+.im-ic .im-emoji { font-size: 20px; line-height: 1; }
   </style>
 </head>
 <body>
@@ -1298,6 +1437,7 @@ const ICON_PATHS = {
   up: '<path d="M6 15l6-6 6 6"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   label: '<path d="M3.5 18l4.5-12 4.5 12M5.2 13.6h5.6"/><path d="M15.5 10.5c.6-.9 1.6-1.4 2.7-1.4 1.6 0 2.6 1 2.6 2.6V18M20.8 14.2c-3.4 0-5.6.7-5.6 2.2 0 1 .8 1.7 2 1.7 1.9 0 3.6-1.5 3.6-3.9"/>',
+  pin: '<path d="M15 3.5l5.5 5.5-2.6 1.3-3.6 3.6.4 4.1-1.6 1.6-3.4-4.5L5 20l4.9-4.7L5.4 12l1.6-1.6 4.1.4 3.6-3.6z"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 
@@ -1389,7 +1529,7 @@ function fitTitle(el, min = 20) {
 // 1. MODEL: aspects, goals, logs, history, neurons, notes, canvas
 // =====================================================================
 const SCHEMA = 7;
-const APP_VERSION = '3.8';
+const APP_VERSION = '4.1';
 
 const PALETTE = {
   red:    { name: 'Красный',    base: '#FA114F', g: ['#E5004A', '#FF5C93'] },
@@ -2063,6 +2203,7 @@ function sanitizeV7(p) {
     body: safeStr(n.body, 100000),
     neuronId: safeRef(n.neuronId),
     pinned: Boolean(n.pinned),
+    hidden: Boolean(n.hidden),
     createdAt: safeNum(n.createdAt, Date.now(), 0, 1e14),
     updatedAt: safeNum(n.updatedAt, Date.now(), 0, 1e14)
   })).filter(n => n.title.trim() || n.body.trim());
@@ -2576,7 +2717,7 @@ function applyTheme() {
 // ---------- Tabs ----------
 let activeTab = 'home';
 const screenRenderers = {};
-function switchTab(tab) {
+function switchTab(tab, quiet) {
   if (tab === activeTab) {
     const sc = $(`#scr-${tab} .scroll`);
     if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2596,7 +2737,7 @@ function switchTab(tab) {
   $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   positionTabLens();
   if (tab !== 'home') { const mr = $('#mini-ring'); if (mr) mr.classList.remove('show'); }
-  if (!scrub || !scrub.active) haptic('select');
+  if (!quiet && (!scrub || !scrub.active)) haptic('select');
   // the first visit to every section: a tiny «what you can do here»
   if (state.onboarded && !(scrub && scrub.active)) setTimeout(() => { if (activeTab === tab) maybeIntro(tab); }, 420);
   renderActive();
@@ -2631,16 +2772,81 @@ function tabLens() {
   if (!lens) { lens = document.createElement('div'); lens.className = 'tab-lens'; $('.tabbar').prepend(lens); }
   return lens;
 }
+// Telegram-style lens: a small dark pill at rest; while the finger is on the bar it swells into a clear
+// glass bubble bigger than the bar, magnifies the icons under it, rubber-bands at the ends (the bar
+// stretches after it) and springs back into a pill on release, and the chosen icon plays a little move.
+const LENS = { x: 0, w: 0, press: false };
+const LENS_PRESS = [1.16, 1.42];
+function applyLens(lens, x, sx = 1, sy = 1) {
+  LENS.x = x;
+  lens.style.transform = `translateX(${x}px) scale(${sx}, ${sy})`;
+}
 function positionTabLens(instant) {
+  if (scrub && scrub.tab && scrub.active) return; // the finger owns the lens
   const bar = $('.tabbar');
   const t = bar && $('.tab.active', bar);
   if (!t) return;
   const lens = tabLens();
   if (instant) lens.style.transition = 'none';
   lens.style.width = t.offsetWidth + 'px';
-  lens.style.transform = `translateX(${t.offsetLeft}px)`;
+  LENS.w = t.offsetWidth;
+  const [sx, sy] = LENS.press ? LENS_PRESS : [1, 1];
+  applyLens(lens, t.offsetLeft, sx, sy);
   if (instant) { void lens.offsetWidth; lens.style.transition = ''; }
 }
+function tabPress(on) {
+  const bar = $('.tabbar');
+  if (!bar) return;
+  LENS.press = on;
+  bar.classList.toggle('pressing', on);
+  const lens = tabLens();
+  const [sx, sy] = on ? LENS_PRESS : [1, 1];
+  applyLens(lens, LENS.x, sx, sy);
+}
+function tabMagnify(bar, cx) {
+  const tabs = $$(':scope > .tab', bar);
+  tabs.forEach(t => {
+    if (cx == null) { t.style.removeProperty('--mag'); return; }
+    const r = t.getBoundingClientRect();
+    const k = Math.max(0, 1 - Math.abs(cx - (r.left + r.width / 2)) / (r.width * 0.8));
+    t.style.setProperty('--mag', (1 + 0.2 * k).toFixed(3));
+  });
+}
+function tabStretch(bar, rub) {
+  if (!rub) { bar.style.removeProperty('--stretch'); return; }
+  bar.style.transformOrigin = rub < 0 ? 'right center' : 'left center';
+  bar.style.setProperty('--stretch', (1 + Math.abs(rub) * 0.0011).toFixed(4));
+}
+function tabPop(tabName) {
+  const t = $(`.tabbar .tab[data-tab="${tabName}"]`);
+  if (!t) return;
+  t.classList.remove('pop');
+  void t.offsetWidth;
+  t.classList.add('pop');
+  clearTimeout(t._pop);
+  t._pop = setTimeout(() => t.classList.remove('pop'), 900);
+}
+// pressing the bar (tap or slide) swells the lens; letting go springs it back
+document.addEventListener('pointerdown', e => {
+  const bar = e.target.closest && e.target.closest('.tabbar');
+  if (!bar || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  tabPress(true);
+  tabMagnify(bar, e.clientX);
+}, true);
+['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, () => {
+  const bar = $('.tabbar');
+  if (!bar || !bar.classList.contains('pressing')) return;
+  // a short tap: keep the bubble a beat so it reads, then settle
+  setTimeout(() => {
+    if ((scrub && scrub.tab) || !bar.classList.contains('pressing')) return;
+    bar.classList.remove('scrubbing');
+    tabPress(false);
+    tabMagnify(bar, null);
+    tabStretch(bar, 0);
+    positionTabLens();
+    tabPop(activeTab);
+  }, 110);
+}, true));
 function scrubItems(s) {
   if (!s.el.isConnected) {
     // the control was re-rendered under the finger: pick up its new copy
@@ -2659,9 +2865,18 @@ function scrubFollow(s, x) {
   const r = s.el.getBoundingClientRect();
   if (s.tab) {
     const lens = tabLens();
-    const w = lens.offsetWidth || r.width / 5;
+    const w = LENS.w || lens.offsetWidth || r.width / 5;
+    const lo = 6, hi = r.width - w - 6;
+    const want = x - r.left - w / 2;
+    const over = want < lo ? want - lo : want > hi ? want - hi : 0;
+    // rubber band: the further you pull past the end, the less it follows
+    const rub = Math.sign(over) * 30 * (1 - Math.exp(-Math.abs(over) / 55));
+    if (rub && !s.edge) { s.edge = true; haptic('light'); }
+    if (!rub) s.edge = false;
     lens.style.transition = 'none';
-    lens.style.transform = `translateX(${clamp(x - r.left - w / 2, 6, r.width - w - 6)}px) scale(1.08)`;
+    applyLens(lens, clamp(want, lo, hi) + rub * 0.8, LENS_PRESS[0] + Math.abs(rub) / 120, LENS_PRESS[1] - Math.abs(rub) / 260);
+    tabStretch(s.el, rub);
+    tabMagnify(s.el, clamp(x, r.left + w / 2, r.right - w / 2));
   } else {
     const th = $('.seg-thumb', s.el);
     if (!th) return;
@@ -2673,7 +2888,16 @@ function scrubFollow(s, x) {
 }
 function scrubSettle(s) {
   if (!s.el) return;
-  if (s.tab) { const lens = tabLens(); lens.style.transition = ''; positionTabLens(); return; }
+  if (s.tab) {
+    const lens = tabLens();
+    lens.style.transition = '';
+    tabPress(false);
+    tabMagnify(s.el, null);
+    tabStretch(s.el, 0);
+    positionTabLens();
+    tabPop(activeTab);
+    return;
+  }
   const th = $('.seg-thumb', s.el);
   if (!th) return;
   th.style.transition = '';
@@ -2704,7 +2928,14 @@ document.addEventListener('pointermove', e => {
   if (best !== s.cur) {
     s.cur = best;
     haptic('select');
-    if (s.tab) switchTab(items[best].dataset.tab);
+    if (s.tab) {
+      // only light up the tab under the finger; the (heavy) screen switch waits until the finger
+      // rests on it — so sliding back and forth never stalls the lens
+      items.forEach((b, k) => b.classList.toggle('active', k === best));
+      clearTimeout(s.switchT);
+      const name = items[best].dataset.tab;
+      s.switchT = setTimeout(() => { if (scrub === s) switchTab(name, true); }, 320);
+    }
     else items[best].click();
     // the click may have re-rendered the control: keep the thumb under the finger
     scrubItems(s);
@@ -2716,7 +2947,12 @@ function scrubEnd(e) {
   const s = scrub;
   if (!s || e.pointerId !== s.id) return;
   scrub = null;
+  clearTimeout(s.switchT);
   if (!s.active) return;
+  if (s.tab) {
+    const t = $('.tabbar .tab.active');
+    if (t && t.dataset.tab !== activeTab) switchTab(t.dataset.tab, true);
+  }
   scrubSuppressClick = Date.now() + 80;
   if (s.el) s.el.classList.remove('scrubbing');
   scrubSettle(s);
@@ -2985,12 +3221,16 @@ function showAlert({ title, message, buttons, input, vertical }) {
       const idx = alertStack.indexOf(entry);
       if (idx >= 0) alertStack.splice(idx, 1);
       wrap.classList.remove('open');
-      setTimeout(() => wrap.remove(), 220);
+      wrap.classList.add('closing');
+      setTimeout(() => wrap.remove(), 260);
       updateBackButton();
       const b = buttons[i];
       resolve({ index: i, value: inp ? inp.value.trim() : null, button: b || null });
     }
-    $$('.alert-btns button', wrap).forEach(btn => btn.addEventListener('click', () => finish(Number(btn.dataset.i))));
+    $$('.alert-btns button', wrap).forEach(btn => {
+      btn.addEventListener('pointerdown', () => haptic('select'));
+      btn.addEventListener('click', () => finish(Number(btn.dataset.i)));
+    });
     if (inp) {
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(buttons.findIndex(b => b.bold)); } });
       setTimeout(() => inp.focus(), 60);
@@ -3008,39 +3248,172 @@ async function promptAlert(title, { placeholder = '', value = '', ok = 'Доба
   const r = await showAlert({ title, message, input: { placeholder, value, max }, buttons: [{ label: 'Отмена', cancel: true }, { label: ok, bold: true }] });
   return r.index === 1 && r.value ? r.value : null;
 }
+// iOS 26 style menu: a glass panel that grows out of what you pressed, icons on the left,
+// no separate «Отмена» — tap outside to dismiss. Keep the finger down and slide: the highlight
+// follows with a tick on every item, lift to choose.
+let lastTapXY = null;
+let fingerDown = null; // the pointer that is still on the screen (for long-press → slide into the menu)
+document.addEventListener('pointerdown', e => {
+  lastTapXY = { x: e.clientX, y: e.clientY, t: Date.now(), el: e.target };
+  fingerDown = { id: e.pointerId, t: Date.now() };
+}, true);
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { if (fingerDown && fingerDown.id === e.pointerId && t === 'pointerup') fingerDown = null; }, true));
+document.addEventListener('touchend', e => { if (!e.touches.length) fingerDown = null; }, true);
+const MENU_ICONS = [
+  [/удал|стереть/i, 'trash'], [/закреп|открепить/i, 'pin'], [/холст/i, 'canvas'], [/мозг|нейрон/i, 'brain'],
+  [/замет/i, 'notes'], [/переимен|изменить|назван/i, 'pencil'], [/копи/i, 'copy'], [/подел/i, 'share'],
+  [/связ|отвязать/i, 'link'], [/пауз|понедельник|недел|дня|сегодня/i, 'pause'], [/сброс|минус|убрать/i, 'close'],
+  [/нов|＋|добав/i, 'plus'], [/скачать|файл/i, 'download'], [/все подписи|подпис/i, 'label']
+];
+function menuIcon(a) {
+  if (a.icon) return a.icon;
+  const m = MENU_ICONS.find(([re]) => re.test(a.label || ''));
+  return m ? m[1] : null;
+}
+// the thing the menu belongs to: the pressed button / card, so the menu sits next to it, never on it
+function menuSource() {
+  if (!lastTapXY || Date.now() - lastTapXY.t > 2500) return null;
+  const el = lastTapXY.el && lastTapXY.el.closest && lastTapXY.el.closest('[data-lp], button, .card, .row, li, [data-act]');
+  if (!el || !el.isConnected) return { x: lastTapXY.x, y: lastTapXY.y, r: null };
+  return { x: lastTapXY.x, y: lastTapXY.y, r: el.getBoundingClientRect() };
+}
+const MENU_W = 250;
 function actionSheet({ title, actions }) {
   return new Promise(resolve => {
     const layer = $('#alert-layer');
     const wrap = document.createElement('div');
-    wrap.className = 'alert-wrap as-wrap';
+    wrap.className = 'alert-wrap menu-wrap';
     wrap.innerHTML = `
-      <div class="action-sheet">
-        <div class="as-group">
-          ${title ? `<div class="as-title">${esc(title)}</div>` : ''}
-          ${actions.map((a, i) => `<button type="button" class="as-btn ${a.destructive ? 'destructive' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}
+      <div class="ios-menu" role="menu">
+        <div class="im-scroll">
+        ${title ? `<div class="im-title"><span>${esc(title)}</span></div>` : ''}
+        ${actions.map((a, i) => {
+          let label = String(a.label || '').replace(/^＋\s*/, '');
+          // a label that starts with an emoji («❤️ Отношения») uses it as the icon
+          const em = label.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)\s*/u);
+          let icHTML = '';
+          if (em && !a.icon) { icHTML = `<span class="im-emoji">${esc(em[1])}</span>`; label = label.slice(em[0].length); }
+          else { const ic = menuIcon(a); icHTML = ic ? icon(ic, 20, 2) : ''; }
+          return `<button type="button" role="menuitem" class="im-item ${a.destructive ? 'destructive' : ''}" data-i="${i}">
+            <span class="im-ic">${icHTML}</span><span class="im-tx">${esc(label)}</span></button>`;
+        }).join('')}
         </div>
-        <button type="button" class="as-btn as-cancel" data-i="-1">Отмена</button>
       </div>`;
     layer.appendChild(wrap);
+    const menu = $('.ios-menu', wrap);
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const css = getComputedStyle(document.documentElement);
+    const safeT = parseFloat(css.getPropertyValue('--safe-top')) || 0;
+    const safeB = parseFloat(css.getPropertyValue('--safe-bottom')) || 0;
+    const M = 14, top = M + safeT, bottom = vh - M - safeB;
+    // always the same width; long labels wrap onto a second line instead of stretching the panel
+    const w = Math.min(MENU_W, vw - 2 * M);
+    menu.style.width = w + 'px';
+    menu.style.maxHeight = (bottom - top) + 'px';
+    const h = Math.min(menu.offsetHeight, bottom - top);
+    const src = menuSource();
+    let x, y, ox, oy;
+    if (src && src.r && src.r.width < vw * 0.92 && src.r.height < vh * 0.5) {
+      // a button or a small card: line the menu up with its edge, just under (or above) it
+      const r = src.r;
+      x = (r.left + r.width / 2 > vw / 2) ? r.right - w : r.left;
+      const below = r.bottom + 8, above = r.top - 8 - h;
+      y = below + h <= bottom ? below : (above >= top ? above : null);
+      if (y === null) y = clamp(src.y - h / 2, top, bottom - h);
+      oy = y >= r.bottom ? 0 : h;
+    } else if (src) {
+      // a wide row: open from the finger, beside it, not over it
+      x = src.x - w / 2;
+      const below = src.y + 22, above = src.y - 22 - h;
+      y = below + h <= bottom ? below : (above >= top ? above : clamp(src.y - h / 2, top, bottom - h));
+      oy = y >= src.y ? 0 : h;
+    } else { x = (vw - w) / 2; y = bottom - h - 70; oy = h; }
+    x = clamp(x, M, vw - w - M);
+    y = clamp(y, top, Math.max(top, bottom - h));
+    ox = src ? clamp(src.x - x, 24, w - 24) : w / 2;
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+    menu.style.transformOrigin = `${ox}px ${oy}px`;
+    const items = $$('.im-item', menu);
     const entry = { wrap, cancel: () => finish(-1) };
     alertStack.push(entry);
+    let done = false, hot = -1;
+    function setHot(i, tick) {
+      if (i === hot) return;
+      hot = i;
+      items.forEach((b, k) => b.classList.toggle('hot', k === i));
+      if (i >= 0 && tick) haptic('select');
+    }
+    function itemAt(cx, cy) {
+      const el = document.elementFromPoint(cx, cy);
+      const b = el && el.closest && el.closest('.im-item');
+      return b && menu.contains(b) ? Number(b.dataset.i) : -1;
+    }
     function finish(i) {
+      if (done) return;
+      done = true;
+      cleanup();
       const idx = alertStack.indexOf(entry);
       if (idx >= 0) alertStack.splice(idx, 1);
+      if (i >= 0) haptic('light');
       wrap.classList.remove('open');
-      setTimeout(() => wrap.remove(), 300);
+      wrap.classList.add('closing');
+      setTimeout(() => wrap.remove(), 280);
       updateBackButton();
-      if (i >= 0 && actions[i].onClick) actions[i].onClick();
-      resolve(i);
+      // let the close animation start before the action redraws the screen
+      setTimeout(() => { if (i >= 0 && actions[i].onClick) actions[i].onClick(); resolve(i); }, i >= 0 ? 90 : 0);
     }
-    wrap.addEventListener('click', e => {
-      const b = e.target.closest('[data-i]');
-      if (b) finish(Number(b.dataset.i));
-      else if (e.target === wrap) finish(-1);
-    });
+    // finger tracking: works for a fresh touch on the menu AND for the finger that long-pressed
+    let drag = fingerDown && Date.now() - fingerDown.t < 4000 ? { id: fingerDown.id, carried: true, moved: false, x0: null, y0: null } : null;
+    const openedAt = Date.now();
+    function move(cx, cy, id) {
+      if (!drag || (id != null && drag.id != null && id !== drag.id)) return;
+      if (drag.x0 === null) { drag.x0 = cx; drag.y0 = cy; }
+      if (Math.hypot(cx - drag.x0, cy - drag.y0) > 6) drag.moved = true;
+      setHot(itemAt(cx, cy), true);
+    }
+    function up(cx, cy, id) {
+      if (!drag || (id != null && drag.id != null && id !== drag.id)) return;
+      const d = drag; drag = null;
+      const i = itemAt(cx, cy);
+      setHot(-1);
+      // the finger that opened the menu: lifting it without sliding leaves the menu open
+      if (d.carried && !d.moved) return;
+      if (i >= 0) finish(i);
+      else if (!d.carried && !menu.contains(document.elementFromPoint(cx, cy))) finish(-1);
+    }
+    const onDown = e => {
+      if (done) return;
+      if (!menu.contains(e.target)) { if (Date.now() - openedAt > 250) finish(-1); return; }
+      drag = { id: e.pointerId, carried: false, moved: false, x0: e.clientX, y0: e.clientY };
+      setHot(itemAt(e.clientX, e.clientY), true);
+    };
+    const onMove = e => move(e.clientX, e.clientY, e.pointerId);
+    const onUp = e => up(e.clientX, e.clientY, e.pointerId);
+    const onCancel = e => { if (drag && !drag.carried && drag.id === e.pointerId) { drag = null; setHot(-1); } };
+    // iOS may hand a long-press over to scrolling (pointercancel) — touch events keep coming, so follow them too
+    const onTMove = e => { if (!drag) return; const t = e.touches[0]; if (!t) return; e.preventDefault(); move(t.clientX, t.clientY, null); };
+    const onTEnd = e => { if (!drag) return; const t = e.changedTouches[0]; if (t) up(t.clientX, t.clientY, null); };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('pointermove', onMove, true);
+    document.addEventListener('pointerup', onUp, true);
+    document.addEventListener('pointercancel', onCancel, true);
+    document.addEventListener('touchmove', onTMove, { capture: true, passive: false });
+    document.addEventListener('touchend', onTEnd, true);
+    // keyboard / screen readers
+    wrap.addEventListener('click', e => { const b = e.target.closest('.im-item'); if (b && e.detail === 0) finish(Number(b.dataset.i)); });
+    function cleanup() {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('pointermove', onMove, true);
+      document.removeEventListener('pointerup', onUp, true);
+      document.removeEventListener('pointercancel', onCancel, true);
+      document.removeEventListener('touchmove', onTMove, true);
+      document.removeEventListener('touchend', onTEnd, true);
+    }
     requestAnimationFrame(() => wrap.classList.add('open'));
     updateBackButton();
-    haptic('light');
+    // a long press already gave its «тук»
+    if (Date.now() - (LP.lastFire || 0) > 300) haptic('medium');
   });
 }
 
@@ -7371,31 +7744,36 @@ function renderNotes() {
   $('#notes-filters').innerHTML = `<button type="button" class="chip ${notesFilter === 'all' ? 'on' : ''}" data-notes-filter="all">Все</button>` +
     aspects.map(a => `<button type="button" class="chip ${notesFilter === a.id ? 'color-on' : ''}" style="--c:${aspectColor(a).base}" data-notes-filter="${a.id}"><span class="dot"></span>${esc(aspectLabel(a))}</button>`).join('') +
     `<button type="button" class="chip ${notesFilter === 'neurons' ? 'on' : ''}" data-notes-filter="neurons">🧠 С нейроном</button>`;
+  const hiddenN = state.notes.filter(n => n.hidden).length;
   const list = state.notes.filter(n => {
+    if (n.hidden) return false;
     if (notesFilter === 'neurons' && !n.neuronId) return false;
     if (notesFilter !== 'all' && notesFilter !== 'neurons' && n.aspectId !== notesFilter) return false;
     if (q && !(n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q))) return false;
     return true;
   }).sort((a, b) => (b.pinned - a.pinned) || (b.updatedAt - a.updatedAt));
-  $('#notes-count').textContent = `${state.notes.length} ${plural(state.notes.length, 'заметка', 'заметки', 'заметок')}`;
+  const visN = state.notes.length - hiddenN;
+  $('#notes-count').textContent = `${visN} ${plural(visN, 'заметка', 'заметки', 'заметок')}`;
   const row = n => {
     const a = n.aspectId ? getAspect(n.aspectId) : null;
     const preview = n.body.replace(/\s+/g, ' ').trim().slice(0, 90) || 'Нет текста';
-    return `<button type="button" class="row note-row" data-note="${n.id}" data-lp="note:${n.id}">
+    return `<div class="swipe-row" data-swipe="${n.id}"><div class="swipe-acts"><button type="button" class="sw-hide" data-sw-hide="${n.id}">${icon('eye', 20)}<span>Скрыть</span></button><button type="button" class="sw-del" data-sw-del="${n.id}">${icon('trash', 20)}<span>Удалить</span></button></div><button type="button" class="row note-row" data-note="${n.id}" data-lp="note:${n.id}">
       <div class="row-main">
         <div class="row-title">${n.pinned ? '📌 ' : ''}${esc(n.title || preview.slice(0, 40) || 'Новая заметка')}</div>
         <div class="row-sub"><span style="color:var(--label)">${esc(noteDate(n.updatedAt))}</span>&nbsp;&nbsp;${esc(preview)}</div>
       </div>
       ${n.neuronId ? `<span style="color:#BF5AF2">${icon('brain', 18)}</span>` : ''}
       ${a ? `<span class="dot" style="--c:${aspectColor(a).base};width:9px;height:9px"></span>` : ''}
-    </button>`;
+    </button></div>`;
   };
   const pinned = list.filter(n => n.pinned);
   const rest = list.filter(n => !n.pinned);
   $('#notes-list').innerHTML = list.length
     ? `${pinned.length ? `<div class="group-title" style="margin-top:0">Закреплённые</div><div class="list plain">${pinned.map(row).join('')}</div>` : ''}
        ${rest.length ? `${pinned.length ? '<div class="group-title">Остальные</div>' : ''}<div class="list plain">${rest.map(row).join('')}</div>` : ''}`
-    : `<div class="card empty"><div class="empty-ico">✍️</div><div class="empty-title">${q ? 'Ничего не нашлось' : 'Заметок пока нет'}</div><div class="empty-sub">${q ? 'Попробуй другое слово' : 'Мысли, планы, выводы — нажми ✎ внизу'}</div></div>`;
+    : (q ? `<div class="card empty"><div class="empty-ico">🔍</div><div class="empty-title">Ничего не нашлось</div><div class="empty-sub">Попробуй другое слово</div></div>`
+         : `<button type="button" class="card empty empty-tap" data-act="new-note"><div class="empty-ico">✍️</div><div class="empty-title">Заметок пока нет</div><div class="empty-sub">Нажми сюда, чтобы написать первую</div></button>`);
+  if (hiddenN && !q) $('#notes-list').insertAdjacentHTML('beforeend', `<div class="list" style="margin-top:22px"><button type="button" class="row" data-act="hidden-notes"><span class="row-icon" style="background:#636366">${icon('eye', 18)}</span><div class="row-main"><div class="row-title">Скрытые</div></div><span class="row-value">${hiddenN}</span>${icon('chevron', 14)}</button></div>`);
 }
 screenRenderers.notes = renderNotes;
 
@@ -7414,6 +7792,7 @@ onLongPress('note', id => {
     title: n.title || 'Заметка',
     actions: [
       { label: n.pinned ? 'Открепить' : 'Закрепить', onClick: () => { n.pinned = !n.pinned; save(); renderNotes(); } },
+      { label: n.hidden ? 'Показать' : 'Скрыть', icon: 'eye', onClick: () => setNoteHidden(id, !n.hidden) },
       { label: 'Удалить', destructive: true, onClick: () => deleteNote(id) }
     ]
   });
@@ -7432,6 +7811,88 @@ async function deleteNote(id, sheet) {
 }
 
 ACTIONS['new-note'] = () => openNoteEditor(null);
+
+// ---------- hide notes: they leave the list and wait in «Скрытые» ----------
+function setNoteHidden(id, on) {
+  const n = getNote(id);
+  if (!n) return;
+  n.hidden = on;
+  if (on) n.pinned = false;
+  save();
+  refreshAll();
+  toast(on ? 'Скрыта — она в «Скрытых»' : 'Заметка снова в списке', '#8E8E93', on ? '👁' : '✓');
+}
+ACTIONS['hidden-notes'] = () => openSheet({
+  title: 'Скрытые заметки',
+  size: 'large',
+  left: '',
+  right: 'Готово',
+  live: true,
+  onRight: s => s.close(),
+  render(body) {
+    const list = state.notes.filter(n => n.hidden).sort((a, b) => b.updatedAt - a.updatedAt);
+    body.innerHTML = list.length ? `<div class="sheet-note" style="margin:4px 4px 12px">Смахни влево, чтобы вернуть или удалить.</div><div class="list plain">${list.map(n => {
+      const preview = n.body.replace(/\s+/g, ' ').trim().slice(0, 90) || 'Нет текста';
+      return `<div class="swipe-row" data-swipe="${n.id}"><div class="swipe-acts"><button type="button" class="sw-hide" data-sw-show="${n.id}">${icon('eye', 20)}<span>Вернуть</span></button><button type="button" class="sw-del" data-sw-del="${n.id}">${icon('trash', 20)}<span>Удалить</span></button></div><button type="button" class="row note-row" data-note="${n.id}"><div class="row-main"><div class="row-title">${esc(n.title || preview.slice(0, 40) || 'Новая заметка')}</div><div class="row-sub"><span style="color:var(--label)">${esc(noteDate(n.updatedAt))}</span>&nbsp;&nbsp;${esc(preview)}</div></div></button></div>`;
+    }).join('')}</div>` : `<div class="card empty"><div class="empty-ico">👁</div><div class="empty-title">Скрытых нет</div><div class="empty-sub">Смахни заметку влево → «Скрыть»</div></div>`;
+  }
+});
+
+// ---------- swipe a note left: «Скрыть» and «Удалить» appear, like in iOS Notes ----------
+const SW_W = 156; // width of the two action buttons
+let swOpen = null; // the row that is open right now
+function swSet(rowEl, x, anim) {
+  const fg = rowEl.querySelector(':scope > .note-row');
+  if (!fg) return;
+  fg.style.transition = anim ? 'transform 0.42s cubic-bezier(0.32, 0.72, 0, 1)' : 'none';
+  fg.style.transform = x ? `translateX(${x}px)` : '';
+  rowEl.classList.toggle('sw-on', x < -4);
+}
+function swClose(anim = true) { if (swOpen && swOpen.isConnected) swSet(swOpen, 0, anim); swOpen = null; }
+let sw = null;
+document.addEventListener('pointerdown', e => {
+  const row = e.target.closest && e.target.closest('.swipe-row');
+  if (swOpen && (!row || row !== swOpen) && !(e.target.closest && e.target.closest('.swipe-acts'))) { swClose(); if (row) sw = null; }
+  if (!row || e.target.closest('.swipe-acts') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  sw = { row, id: e.pointerId, x0: e.clientX, y0: e.clientY, base: row === swOpen ? -SW_W : 0, on: false, dead: false, x: 0, wasOpen: row === swOpen };
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id || sw.dead) return;
+  const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+  if (!sw.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw.dead = true; return; }
+    if (Math.abs(dx) < 10) return;
+    sw.on = true;
+    clearTimeout(LP.timer); if (LP.target) { LP.target.classList.remove('pressed'); LP.target = null; }
+  }
+  let x = sw.base + dx;
+  if (x > 0) x = x * 0.25;                          // rubber band to the right
+  if (x < -SW_W) x = -SW_W - (-SW_W - x) * 0.35;    // and past the buttons
+  sw.x = x;
+  if ((x < -SW_W * 0.5) !== (sw.lastHalf || false)) { sw.lastHalf = x < -SW_W * 0.5; haptic('select'); }
+  swSet(sw.row, x, false);
+}, true);
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const s = sw; sw = null;
+  // tapping an open row just closes it
+  if (!s.on) { if (s.wasOpen && t === 'pointerup') { swSuppress = Date.now() + 350; swClose(); } return; }
+  swSuppress = Date.now() + 350;
+  if (s.x < -SW_W * 0.45) { swSet(s.row, -SW_W, true); swOpen = s.row; }
+  else { swSet(s.row, 0, true); if (swOpen === s.row) swOpen = null; }
+}, true));
+let swSuppress = 0;
+document.addEventListener('click', e => {
+  if (Date.now() < swSuppress && e.target.closest && e.target.closest('.swipe-row')) { e.stopPropagation(); e.preventDefault(); return; }
+  const h = e.target.closest && e.target.closest('[data-sw-hide], [data-sw-show], [data-sw-del]');
+  if (!h) return;
+  e.stopPropagation();
+  haptic('light');
+  const id = h.dataset.swHide || h.dataset.swShow || h.dataset.swDel;
+  swClose();
+  if (h.dataset.swDel) deleteNote(id);
+  else setNoteHidden(id, !!h.dataset.swHide);
+}, true);
 
 // Choose where a new neuron grows: the aspect root or any existing neuron
 function pickParentNeuron(aspectId) {
