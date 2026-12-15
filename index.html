@@ -1027,6 +1027,12 @@ body:not(.light) .sheet .swipe-row, body:not(.light) .sheet .swipe-row > .note-r
 .im-item { justify-content: flex-start !important; text-align: left !important; }
 .im-tx { display: block !important; text-align: left !important; max-height: 2.5em; line-height: 1.25; overflow: hidden; -webkit-line-clamp: unset; }
 .im-ic .im-emoji { font-size: 20px; line-height: 1; }
+
+/* 4.2: keep the slide smooth on iPhone — no live blur re-rendering under a moving lens / stretching bar */
+.tab-lens, .tab > span:first-child { will-change: transform; }
+.tabbar.pressing .tab-lens { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.tabbar.scrubbing { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--glass-sheen), rgba(30, 30, 34, 0.97) !important; }
+body.light .tabbar.scrubbing { background: var(--glass-sheen), rgba(248, 248, 250, 0.98) !important; }
   </style>
 </head>
 <body>
@@ -1529,7 +1535,7 @@ function fitTitle(el, min = 20) {
 // 1. MODEL: aspects, goals, logs, history, neurons, notes, canvas
 // =====================================================================
 const SCHEMA = 7;
-const APP_VERSION = '4.1';
+const APP_VERSION = '4.2';
 
 const PALETTE = {
   red:    { name: 'Красный',    base: '#FA114F', g: ['#E5004A', '#FF5C93'] },
@@ -2803,12 +2809,20 @@ function tabPress(on) {
   const [sx, sy] = on ? LENS_PRESS : [1, 1];
   applyLens(lens, LENS.x, sx, sy);
 }
-function tabMagnify(bar, cx) {
+// layout is measured once per touch (reading sizes while writing styles on every move made
+// iPhone recompute the whole page each frame — that was the lag)
+function tabGeo(bar) {
+  const r = bar.getBoundingClientRect();
+  // a stretch still springing back: measure the bar as it is at rest
+  const base = bar.style.transformOrigin.startsWith('right') ? r.right - bar.offsetWidth : r.left;
   const tabs = $$(':scope > .tab', bar);
-  tabs.forEach(t => {
+  return { left: base, width: bar.offsetWidth, tabs, c: tabs.map(t => base + t.offsetLeft + t.offsetWidth / 2), tw: tabs[0] ? tabs[0].offsetWidth : bar.offsetWidth / 5 };
+}
+function tabMagnify(bar, cx, geo) {
+  const g = geo || tabGeo(bar);
+  g.tabs.forEach((t, i) => {
     if (cx == null) { t.style.removeProperty('--mag'); return; }
-    const r = t.getBoundingClientRect();
-    const k = Math.max(0, 1 - Math.abs(cx - (r.left + r.width / 2)) / (r.width * 0.8));
+    const k = Math.max(0, 1 - Math.abs(cx - g.c[i]) / (g.tw * 0.8));
     t.style.setProperty('--mag', (1 + 0.2 * k).toFixed(3));
   });
 }
@@ -2831,7 +2845,7 @@ document.addEventListener('pointerdown', e => {
   const bar = e.target.closest && e.target.closest('.tabbar');
   if (!bar || (e.pointerType === 'mouse' && e.button !== 0)) return;
   tabPress(true);
-  tabMagnify(bar, e.clientX);
+  tabMagnify(bar, e.clientX, tabGeo(bar));
 }, true);
 ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, () => {
   const bar = $('.tabbar');
@@ -2862,10 +2876,11 @@ function scrubActive(items) {
 }
 function scrubFollow(s, x) {
   if (!s.el) return;
-  const r = s.el.getBoundingClientRect();
   if (s.tab) {
+    const g = s.geo || (s.geo = tabGeo(s.el));
+    const r = { left: g.left, width: g.width, right: g.left + g.width };
     const lens = tabLens();
-    const w = LENS.w || lens.offsetWidth || r.width / 5;
+    const w = LENS.w || g.tw;
     const lo = 6, hi = r.width - w - 6;
     const want = x - r.left - w / 2;
     const over = want < lo ? want - lo : want > hi ? want - hi : 0;
@@ -2876,8 +2891,9 @@ function scrubFollow(s, x) {
     lens.style.transition = 'none';
     applyLens(lens, clamp(want, lo, hi) + rub * 0.8, LENS_PRESS[0] + Math.abs(rub) / 120, LENS_PRESS[1] - Math.abs(rub) / 260);
     tabStretch(s.el, rub);
-    tabMagnify(s.el, clamp(x, r.left + w / 2, r.right - w / 2));
+    tabMagnify(s.el, clamp(x, r.left + w / 2, r.right - w / 2), g);
   } else {
+    const r = s.el.getBoundingClientRect();
     const th = $('.seg-thumb', s.el);
     if (!th) return;
     const n = scrubItems(s).length || 1;
@@ -2920,6 +2936,11 @@ document.addEventListener('pointermove', e => {
     s.el.classList.add('scrubbing');
     s.cur = scrubActive(scrubItems(s));
   }
+  if (s.tab) {
+    s.lastX = e.clientX;
+    if (!s.raf) s.raf = requestAnimationFrame(() => { s.raf = 0; if (scrub === s) tabScrubFrame(s); });
+    return;
+  }
   const items = scrubItems(s);
   if (!items.length) return;
   let best = 0, bd = Infinity;
@@ -2943,11 +2964,28 @@ document.addEventListener('pointermove', e => {
     if (s.el) s.el.classList.add('scrubbing');
   }
 }, true);
+function tabScrubFrame(s) {
+  const g = s.geo || (s.geo = tabGeo(s.el));
+  const x = s.lastX;
+  let best = 0, bd = Infinity;
+  g.c.forEach((c, i) => { const d = Math.abs(x - c); if (d < bd) { bd = d; best = i; } });
+  scrubFollow(s, x);
+  if (best !== s.cur) {
+    s.cur = best;
+    haptic('select');
+    // only light up the tab under the finger; the (heavy) screen switch waits until the finger rests
+    g.tabs.forEach((b, k) => b.classList.toggle('active', k === best));
+    clearTimeout(s.switchT);
+    const name = g.tabs[best].dataset.tab;
+    s.switchT = setTimeout(() => { if (scrub === s) switchTab(name, true); }, 350);
+  }
+}
 function scrubEnd(e) {
   const s = scrub;
   if (!s || e.pointerId !== s.id) return;
   scrub = null;
   clearTimeout(s.switchT);
+  if (s.raf) cancelAnimationFrame(s.raf);
   if (!s.active) return;
   if (s.tab) {
     const t = $('.tabbar .tab.active');
@@ -3724,7 +3762,10 @@ function createRings(canvas, { size = 250, celebrate = true, minWidth = 10, onCo
     let last = 0;
     const loop = now => {
       if (!st.items.some(it => it.ghost > 0) || !canvas.isConnected) { st.ghostOn = false; return; }
-      if (!document.hidden && now - last > 33 && !st.raf && canvas.offsetWidth && !canvas.closest('.screen:not(.active)')) { last = now; draw(); }
+      // no layout reads here (they forced a full page relayout every frame on iPhone),
+      // and the ghost rests while a finger slides on the tab bar
+      const busy = typeof scrub !== 'undefined' && scrub && scrub.active;
+      if (!document.hidden && !busy && now - last > 33 && !st.raf && !canvas.closest('.screen:not(.active)') && !canvas.closest('.hidden')) { last = now; draw(); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
