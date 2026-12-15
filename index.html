@@ -1033,6 +1033,9 @@ body:not(.light) .sheet .swipe-row, body:not(.light) .sheet .swipe-row > .note-r
 .tabbar.pressing .tab-lens { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .tabbar.scrubbing { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--glass-sheen), rgba(30, 30, 34, 0.97) !important; }
 body.light .tabbar.scrubbing { background: var(--glass-sheen), rgba(248, 248, 250, 0.98) !important; }
+/* 4.3: while the finger slides, the lens sits exactly under it — no catch-up animation */
+.tabbar.scrubbing .tab-lens, .tabbar.scrubbing.pressing .tab-lens { transition: background 0.15s, box-shadow 0.15s !important; }
+.tabbar.scrubbing .tab > span:first-child { transition: none !important; }
   </style>
 </head>
 <body>
@@ -1535,7 +1538,7 @@ function fitTitle(el, min = 20) {
 // 1. MODEL: aspects, goals, logs, history, neurons, notes, canvas
 // =====================================================================
 const SCHEMA = 7;
-const APP_VERSION = '4.2';
+const APP_VERSION = '4.3';
 
 const PALETTE = {
   red:    { name: 'Красный',    base: '#FA114F', g: ['#E5004A', '#FF5C93'] },
@@ -2785,7 +2788,7 @@ const LENS = { x: 0, w: 0, press: false };
 const LENS_PRESS = [1.16, 1.42];
 function applyLens(lens, x, sx = 1, sy = 1) {
   LENS.x = x;
-  lens.style.transform = `translateX(${x}px) scale(${sx}, ${sy})`;
+  lens.style.transform = `translate3d(${x}px, 0, 0) scale(${sx}, ${sy})`;
 }
 function positionTabLens(instant) {
   if (scrub && scrub.tab && scrub.active) return; // the finger owns the lens
@@ -2977,7 +2980,7 @@ function tabScrubFrame(s) {
     g.tabs.forEach((b, k) => b.classList.toggle('active', k === best));
     clearTimeout(s.switchT);
     const name = g.tabs[best].dataset.tab;
-    s.switchT = setTimeout(() => { if (scrub === s) switchTab(name, true); }, 350);
+    s.switchT = setTimeout(() => { if (scrub === s) switchTab(name, true); }, 650);
   }
 }
 function scrubEnd(e) {
